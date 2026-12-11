@@ -1,6 +1,6 @@
 # Goal: Dimmer never dims wrong, never locks a person out, and costs no more than an empty AppKit menubar app
 
-Dimmer climbs a ladder with pstack's poteto-mode Hillclimb, as `LOOP.md` runs it. Each rung has a number from `scripts/score`, and a frontier that something real already reached: the model's own rules, the menubar standard in `Signature.swift`, the best numbers Dimmer itself has measured, and the cost of an empty AppKit status-item app. A rung counts only on a commit where `scripts/verify.sh` passes.
+Dimmer climbs a ladder with pstack's poteto-mode Hillclimb. Each rung has a number from `scripts/score`, and a frontier that something real already reached: the model's own rules, the menubar standard in `Signature.swift`, the best numbers Dimmer itself has measured, and the cost of an empty AppKit status-item app. A rung counts only on a commit where `scripts/verify.sh` passes.
 
 | Rung | Name | Law | Score (higher is better) | Baseline | Frontier |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Dimmer climbs a ladder with pstack's poteto-mode Hillclimb, as `LOOP.md` runs it
 | R5 | Memory | Never slow | `--bench`: the empty AppKit status-item app's 11.6 MB as a share of Dimmer's footprint, with the profile's `hot_spot` | 87% | 100% |
 | R6 | Taste | A person | the owner signs off on the menu, the settings window and how dimming feels | manual | the owner's yes |
 
-The baseline is commit `edd92e5`, 2026-12-11, on an Apple M4 with 10 cores. R3 to R5 came from `scripts/score --bench` at 5 runs of 20 s idle; R2 rebuilds the app first.
+The baseline is commit `edd92e5`, 2026-12-11, on an Apple M4 with 10 cores. R3 to R5 came from `scripts/score --bench` at 5 runs of 20 s idle; R2 rebuilds the app first. The installed Dimmer was running beside the bench copy during the baseline, so the next speed step rules that out first.
 
 Every rung serves one of three laws: the code is never wrong, never leaks, and is never slow. Framework, language, architecture and infrastructure are free choices made for those laws. Change any of them when it moves a rung and no law breaks.
 
@@ -27,6 +27,15 @@ Each rule is one `@Test` in a `@Suite struct Properties` under `Tests/ShadeCoreT
 3. `steps move one way`: brighter never lowers brightness and dimmer never raises it.
 4. `steps reach the ends`: from any brightness, `steps` brighter presses reach 100% and `steps` dimmer presses reach 10%, for every step count in `Shade.stepChoices`.
 5. `keys turn the shade on`: brighter or dimmer always leaves the shade on, and toggle flips it without changing brightness.
+
+## Measuring
+
+- `scripts/score --no-gate` measures R1 and R2 in a few seconds. `--bench` adds R3 to R5: it dims the screen for about two minutes, so run it on an idle Mac, never beside a build. `--all` lists every failing case, not only the first.
+- R3 to R5 need the screen to themselves, so one agent climbs this repo at a time.
+- A speed claim needs at least 6 interleaved pairs through `scripts/bench`, each from a fresh `scripts/bundle.sh` of the same commit. One `scripts/score --bench` run is a baseline, not a claim that a change is faster.
+- Where to look: for R1, the rule above and `Sources/ShadeCore/Shade.swift`. For R2, `scripts/bundle.sh`. For R3, `Sources/Dimmer/Overlays.swift`. For R4 and R5, the `hot_spot` the score prints.
+- An R1 test must fail first: break the rule on purpose, watch the test fail, then restore the code. A test that restates the code does not count.
+- Never edit `scripts/score` to raise a number.
 
 ## Sources of truth
 

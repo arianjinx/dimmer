@@ -1,6 +1,0 @@
-{"date":"2026-12-11","rung":"R0","score":"yes","commit":"edd92e5","machine":"Apple M4, 10 cores","accepted":true,"note":"scaffold: ladder, meter, loop, pre-push hook. scripts/verify.sh printed verify: green"}
-{"date":"2026-12-11","rung":"R1","score":"0/5","commit":"edd92e5","machine":"Apple M4, 10 cores","accepted":true,"note":"baseline: no Properties suite yet. First fail: brightness stays in range"}
-{"date":"2026-12-11","rung":"R2","score":"6/6","commit":"edd92e5","machine":"Apple M4, 10 cores","accepted":true,"note":"baseline: dist/Dimmer.app builds, verifies and carries the standard bundle keys"}
-{"date":"2026-12-11","rung":"R3","score":"2/2","commit":"edd92e5","machine":"Apple M4, 10 cores","accepted":true,"note":"baseline: scripts/score --bench, 5 runs of 20 s idle"}
-{"date":"2026-12-11","rung":"R4","score":"1/4","launch_to_overlay_ms":144.8,"footprint_mb":13.3,"idle_cpu_ms_per_s":4.45,"binary_kb":161,"commit":"edd92e5","machine":"Apple M4, 10 cores","accepted":true,"note":"baseline: only launch is at or under the best measured (150 ms, 12.5 MB, 0.23 ms/s, 140 KB)"}
-{"date":"2026-12-11","rung":"R5","score":"87%","footprint_mb":13.3,"hot_spot":"__workq_kernreturn 71%","commit":"edd92e5","machine":"Apple M4, 10 cores","accepted":true,"note":"baseline: 11.6 MB floor of an empty AppKit status-item app"}

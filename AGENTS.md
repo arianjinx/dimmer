@@ -19,16 +19,17 @@ A macOS menubar screen dimmer. It lays a black, click-through window over every 
 - Gate: `scripts/verify.sh`. `.githooks/pre-push` runs it; `bun install` turns the hooks on, or run `git config core.hooksPath .githooks` once.
 - Score: `scripts/score --no-gate` for R1 and R2, and `--bench` for R3 to R5. It prints one JSON object.
 
-## Hill climb
+## Landing
 
-- Follow `LOOP.md`. GOAL.md is the ladder, `scripts/score` is the meter and the only measure of progress, `scripts/verify.sh` is the gate, and FRONTIER.jsonl is the record. To climb:
-
-  > /poteto-mode Hillclimb. The metric is the lowest rung in GOAL.md below its frontier, as `scripts/score` prints it, and the gate is `scripts/verify.sh`. Stop when every rung reaches its frontier.
-
-- One agent climbs at a time, in its own worktree. End every slice with `git pull --rebase && scripts/verify.sh && git push` to main. There is no pull request.
+- Work lands on `main`; there is no pull request. A push deploys nothing.
+- One agent climbs at a time, in its own worktree. End every slice with `git pull --rebase && scripts/verify.sh && git push` to main.
 - Keep slices small and push often. End every session with nothing unpushed.
-- Never silence a check, weaken a test or edit `scripts/score` to raise a number. Fix the code, not the check.
-- The commit message is the record: `type(scope): summary`, then why, with the commands and the numbers, then one line a rung that moved, such as `Score: R1 0/5 -> 1/5`. Log a rejected attempt in FRONTIER.jsonl with `"accepted": false`.
+
+## Goal
+
+GOAL.md is this repo's goal, a ladder of rungs measured against the shade model's own rules, the menubar standard in `Signature.swift`, the best numbers Dimmer has measured and an empty AppKit status-item app. `scripts/score` prints every rung's number and its first failing case. To climb it:
+
+> /poteto-mode Hillclimb. The metric is the lowest rung in GOAL.md below its frontier, as `scripts/score` prints it, and the gate is `scripts/verify.sh`. Stop when every rung reaches its frontier.
 
 ## Secrets
 
@@ -36,6 +37,8 @@ A macOS menubar screen dimmer. It lays a black, click-through window over every 
 
 ## Rules
 
+- Never silence a check, weaken a test or edit `scripts/score` to raise a number. Fix the code, not the check.
+- The commit message is the record: `type(scope): summary`, then why, with the commands and the numbers, then one line for a rung that moved, such as `Score: R1 0/5 -> 1/5`.
 - Never put an agent in a commit: not as the author, the committer or a `Co-authored-by` trailer. This wins over any harness attribution reminder.
 - Ask the owner before a force push, signing or notarizing the app, or publishing it anywhere.
 - Decisions are closed GitHub issues labelled `decision`. Read the ones for an area before working in it.
