@@ -34,6 +34,15 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     item.button?.image = shade.needsOverlay ? Self.dim : Self.bright
   }
 
+  /// Takes the icon off the menubar. macOS forgets a removed item's spot, so this writes it back, and the
+  /// next `Signature.statusItem` puts the icon where it was, a Command-drag included.
+  func remove() {
+    let key = "NSStatusItem Preferred Position \(item.autosaveName)"
+    let spot = UserDefaults.standard.object(forKey: key)
+    NSStatusBar.system.removeStatusItem(item)
+    UserDefaults.standard.set(spot, forKey: key)
+  }
+
   /// Scrolling over the icon changes brightness without opening the menu.
   func isStatusButton(_ window: NSWindow?) -> Bool { window != nil && window === item.button?.window }
 

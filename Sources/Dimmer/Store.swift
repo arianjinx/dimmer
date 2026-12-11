@@ -17,6 +17,9 @@ enum Store {
     defaults.set(shade.isEnabled, forKey: "enabled")
   }
 
+  /// Keeps Dimmer on duty with the lid open too. The bench passes it so it measures on any Mac.
+  static var showAlways: Bool { defaults.bool(forKey: "showAlways") }
+
   static var steps: Int {
     get { Shade.stepChoices.contains(defaults.integer(forKey: "steps")) ? defaults.integer(forKey: "steps") : 10 }
     set { defaults.set(newValue, forKey: "steps") }

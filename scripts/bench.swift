@@ -9,8 +9,8 @@ let overlayLayer = 1001
 let runs = Int(CommandLine.arguments[1])!
 let idle = Double(CommandLine.arguments[2])!
 let apps = Array(CommandLine.arguments.dropFirst(3))
-// Keeps a bench run from adding the app to Login Items.
-let quiet = ["-loginItemConfigured", "YES"]
+// Keeps a bench run from adding the app to Login Items, and dimming with the lid open too.
+let quiet = ["-loginItemConfigured", "YES", "-showAlways", "YES"]
 
 func now() -> Double { Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) / 1e6 }
 

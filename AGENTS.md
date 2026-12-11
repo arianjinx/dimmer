@@ -3,7 +3,7 @@
 A macOS menubar screen dimmer. It lays a black, click-through window over every screen and sets that window's alpha from a brightness slider, global shortcuts or a scroll over the menubar icon. It is one native Swift binary: no runtime beside AppKit.
 
 - `Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, and the overlay alpha. Tested in `Tests/`.
-- `Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change.
+- `Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`isDocked` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
 - `Sources/Dimmer/Overlays.swift`: one window per screen at layer 1001. Only `alphaValue` changes while dimming. At alpha 0 the windows leave the screen, so an undimmed Mac composites nothing extra.
 - `Sources/Dimmer/Hotkeys.swift`: Carbon `RegisterEventHotKey`, so no Accessibility permission. Defaults are ⌃⌥⌘D toggle, ⌃⌥⌘↑ brighter, ⌃⌥⌘↓ dimmer.
 - `Sources/Dimmer/StatusMenu.swift` and `SettingsWindow.swift`: the menu and the settings window, built in code. Settings is built on first open only.

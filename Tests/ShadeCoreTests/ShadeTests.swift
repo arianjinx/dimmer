@@ -33,6 +33,14 @@ func `brightness stays inside the safe range`(input: Double, expected: Double) {
   #expect(abs(down.brightness - 0.46) < 1e-9)
 }
 
+@Test func `docked only when no active screen is built in`() {
+  #expect(isDocked(builtIn: [false]) == true)
+  #expect(isDocked(builtIn: [false, false]) == true)
+  #expect(isDocked(builtIn: [true]) == false)
+  #expect(isDocked(builtIn: [false, true]) == false)
+  #expect(isDocked(builtIn: []) == nil)
+}
+
 @Test func `a brightness key turns a disabled shade back on`() {
   var s = Shade(brightness: 0.5, isEnabled: false)
   s.step(.dimmer, steps: 10)

@@ -2,21 +2,29 @@ import AppKit
 import ShadeCore
 
 /// Owns the one `Shade` value and renders every change to the overlays and the menubar icon.
+/// Dimmer is on duty only while docked (see `isDocked`). Otherwise it has no icon, no shortcuts and no overlay,
+/// and the shade it saved waits untouched for the next time the lid closes.
 final class Controller {
   private(set) var shade = Store.loadShade()
   private let overlays = Overlays()
   private(set) lazy var hotkeys = Hotkeys { [unowned self] in perform($0) }
-  private lazy var menu = StatusMenu(controller: self)
+  private var menu: StatusMenu?
   private lazy var settings = SettingsWindow(controller: self)
+  private var docked: Bool?
 
   func start() {
-    render()
-    hotkeys.register(Store.hotkeys())
+    dockChanged()
     NotificationCenter.default.addObserver(
       forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
-    ) { [unowned self] _ in MainActor.assumeIsolated { overlays.screensChanged() } }
+    ) { [unowned self] _ in
+      MainActor.assumeIsolated {
+        // Undock first, so a lid opening never shows the shade on the laptop screen for a frame.
+        dockChanged()
+        overlays.screensChanged()
+      }
+    }
     NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [unowned self] event in
-      guard menu.isStatusButton(event.window) else { return event }
+      guard menu?.isStatusButton(event.window) == true else { return event }
       let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY / 400 : event.scrollingDeltaY / 40
       setBrightness(shade.brightness + delta, persist: true)
       return nil
@@ -38,16 +46,42 @@ final class Controller {
 
   func setHotkey(_ key: Hotkey?, for action: Action) {
     Store.setHotkey(key, for: action)
-    hotkeys.register(Store.hotkeys())
+    registerHotkeys()
+  }
+
+  /// The shortcuts belong to other apps while Dimmer is off duty.
+  func registerHotkeys() {
+    if docked == true { hotkeys.register(Store.hotkeys()) } else { hotkeys.unregisterAll() }
   }
 
   func openSettings() { settings.show() }
 
   func persist() { Store.save(shade) }
 
+  private func dockChanged() {
+    guard let now = Store.showAlways ? true : isDocked(builtIn: Self.activeScreensBuiltIn()), now != docked else { return }
+    docked = now
+    if now {
+      menu = StatusMenu(controller: self)
+    } else {
+      menu?.remove()
+      menu = nil
+    }
+    registerHotkeys()
+    render()
+  }
+
   private func render() {
-    overlays.render(alpha: shade.dimAlpha)
-    menu.show(shade)
+    overlays.render(alpha: docked == true ? shade.dimAlpha : 0)
+    menu?.show(shade)
+  }
+
+  private static func activeScreensBuiltIn() -> [Bool] {
+    var count: UInt32 = 0
+    CGGetActiveDisplayList(0, nil, &count)
+    var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+    CGGetActiveDisplayList(count, &ids, &count)
+    return ids.prefix(Int(count)).map { CGDisplayIsBuiltin($0) != 0 }
   }
 
   /// Scrolls and key repeats arrive many times a second; the disk needs the last value only.

@@ -54,6 +54,13 @@ public struct Shade: Equatable, Sendable {
   }
 }
 
+/// Dimmer works only while every active screen is external: a laptop with its lid closed, or a Mac with no
+/// built-in screen. `builtIn` holds one flag per active display. With none active, as mid-reconfiguration,
+/// it returns nil: keep the current state.
+public func isDocked(builtIn: [Bool]) -> Bool? {
+  builtIn.isEmpty ? nil : !builtIn.contains(true)
+}
+
 /// A global shortcut: a virtual key code and Carbon modifier flags, with the label shown when it was recorded.
 public struct Hotkey: Codable, Hashable, Sendable {
   public let keyCode: UInt32

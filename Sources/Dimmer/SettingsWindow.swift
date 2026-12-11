@@ -91,7 +91,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     guard let recording else { return }
     NSEvent.removeMonitor(recording.monitor)
     self.recording = nil
-    controller.hotkeys.register(Store.hotkeys())
+    controller.registerHotkeys()
     refreshLabels()
   }
 
