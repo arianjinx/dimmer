@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Measures the packaged Dimmer, launched fresh for each run, and prints medians.
+# Usage: scripts/bench [runs] [idle seconds]. Builds dist/Dimmer.app first if missing.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+runs=${1:-5}; idle=${2:-20}
+mkdir -p .build
+swiftc -O scripts/bench.swift -o .build/bench
+[ -x dist/Dimmer.app/Contents/MacOS/Dimmer ] || scripts/bundle.sh >/dev/null
+
+apps=(dist/Dimmer.app/Contents/MacOS/Dimmer)
+.build/bench "$runs" "$idle" "${apps[@]}"
