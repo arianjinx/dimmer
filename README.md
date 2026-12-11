@@ -28,6 +28,5 @@ Change them in Settings, from the menu bar icon. The recorder refuses a shortcut
 ## Docs
 
 - [GOAL.md](GOAL.md): the ladder this repo climbs.
-- [Feature gaps](docs/notes/spec-2026-12-11-feature-gaps.md): features Dimmer could add later.
 - [Deviations](docs/DEVIATIONS.md): where Dimmer departs from a rule in GOAL.md, and why.
 - The stack rules live in `build/stack.md` in arianjinx-mode.

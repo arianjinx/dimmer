@@ -1,6 +1,6 @@
 # dimmer
 
-A macOS menubar screen dimmer. It lays a black, click-through window over every screen and sets that window's alpha from a brightness slider, global shortcuts or a scroll over the menubar icon. It is one native Swift binary: no runtime beside AppKit.
+A macOS menubar screen dimmer. It lays a black or tinted, click-through window over every screen and sets that window's alpha from a brightness slider, global shortcuts or a scroll over the menubar icon. It is one native Swift binary: no runtime beside AppKit.
 
 Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspace, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: there is no `LAUNCH.md`, and the app runs only on the owner's Mac.
 
