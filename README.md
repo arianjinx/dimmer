@@ -27,5 +27,5 @@ Change them in Settings, from the menu bar icon.
 ## Docs
 
 - [GOAL.md](GOAL.md): the ladder this repo climbs, and [LOOP.md](LOOP.md): how one step of the climb goes.
-- [FEATURE_GAPS.md](FEATURE_GAPS.md): features Dimmer could add later.
+- [Feature gaps](docs/notes/spec-2026-12-11-feature-gaps.md): features Dimmer could add later.
 - The stack rules live in `build/stack.md` in arianjinx-mode.
