@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drives the packaged Dimmer menubar app (dist/Dimmer.app) the way a person sees it and runs every check Dimmer has in one command. Use after any change to apps/app/Sources/, scripts/bundle.sh or apps/app/assets/, before a commit, and when asked to prove Dimmer dims, stays clear at full brightness, or runs on Intel.
+description: Drives the packaged Dimmer menubar app (dist/Dimmer.app) the way a person sees it and runs every check Dimmer has in one command. Use after any change to apps/app/Sources/, scripts/bundle.sh or apps/app/assets/, before a commit, and when asked to prove Dimmer dims, or stays clear at full brightness.
 ---
 
 # Verify Dimmer
@@ -13,7 +13,7 @@ Dimmer has no window a script can click without Accessibility permission. It doe
 scripts/check-all
 ```
 
-It runs, in order, with each step's time: `scripts/verify.sh` (tests, release build, privacy, agent and secret checks), `scripts/mutants` (breaks each model rule and checks a test catches it), `scripts/formal` (the TLA+ model and its mutants, see the `duty-model` skill), `scripts/bundle.sh` (the universal app), and `scripts/drive`. On an Apple M4 it takes about 1 to 2 minutes; the budget is 5. It ends with `check-all: green in <N>s`.
+It runs, in order, with each step's time: `scripts/verify.sh` (tests, release build, privacy, agent and secret checks), `scripts/mutants` (breaks each model rule and checks a test catches it), `scripts/formal` (the TLA+ model and its mutants, see the `duty-model` skill), `scripts/bundle.sh` (the arm64 app), and `scripts/drive`. On an Apple M4 it takes about 1 to 2 minutes; the budget is 5. It ends with `check-all: green in <N>s`.
 
 ## Launch
 

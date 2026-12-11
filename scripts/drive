@@ -25,9 +25,7 @@ passed=0 failed=0
 # run <case> <wait-for: awk condition over the window list> <arguments...>
 run() {
   local name=$1 want=$2; shift 2
-  local launcher=()
-  if [ "${1:-}" = --x86_64 ]; then launcher=(arch -x86_64); shift; fi
-  "${launcher[@]}" "$exe" -loginItemConfigured YES "$@" >/dev/null 2>&1 &
+  "$exe" -loginItemConfigured YES "$@" >/dev/null 2>&1 &
   local pid=$! deadline=$((SECONDS + 5)) ok=0
   pids+=("$pid")
   sleep 0.5
@@ -56,7 +54,6 @@ run floor-holds "$(dimmed 0.9)" -showAlways YES -brightness 0.01 -enabled YES
 run full-brightness-no-overlay "$clear" -showAlways YES -brightness 1 -enabled YES
 run shade-off-no-overlay "$clear" -showAlways YES -brightness 0.3 -enabled NO
 run tint-keeps-alpha "$(dimmed 0.6)" -showAlways YES -brightness 0.4 -enabled YES -tint red
-run intel-slice "$(dimmed 0.5)" --x86_64 -showAlways YES -brightness 0.5 -enabled YES
 if [ "$docked" = 1 ]; then
   run docked-on-duty "$(dimmed 0.5)" -showAlways NO -brightness 0.5 -enabled YES
 else

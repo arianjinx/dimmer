@@ -2,9 +2,9 @@
 
 Intended differences from a rule in GOAL.md, with the reason.
 
-## R4 binary size counts two slices
+## Apple silicon only
 
-`dist/Dimmer.app` is a universal binary, so Intel Macs on macOS 14 to 26 run it too. `scripts/bench` reports the size of the whole file, which holds an arm64 slice and an x86_64 slice. An Apple silicon Mac maps only the arm64 slice, so the arm64 slice is the number to compare with the 140 KB best, which was measured on an arm64-only build. `lipo -detailed_info dist/Dimmer.app/Contents/MacOS/Dimmer` prints each slice's size.
+`dist/Dimmer.app` holds an arm64 binary and no Intel slice. A universal build ran, but its only check ran the Intel slice under Rosetta, and on macOS 26 and later each Rosetta launch makes macOS warn that Intel apps stop working in macOS 28. Intel Macs top out at macOS 26, and Dimmer runs only on the owner's Apple silicon Mac. To bring Intel back, add `--arch x86_64` to `scripts/bundle.sh` and test it on an Intel Mac, not under Rosetta.
 
 ## The minimum is macOS 13, not 11
 
