@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Model-checks formal/Duty.tla with TLC, then breaks the model once per property and checks that
+# TLC catches each break. Usage: scripts/formal [--no-mutants]. Needs Java 11 or later.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=v1.7.4
+sha=936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+jar=${TLA2TOOLS:-${XDG_CACHE_HOME:-$HOME/.cache}/tlaplus/$version/tla2tools.jar}
+if [ ! -f "$jar" ]; then
+  mkdir -p "$(dirname "$jar")"
+  curl -fsSL -o "$jar" "https://github.com/tlaplus/tlaplus/releases/download/$version/tla2tools.jar"
+fi
+echo "$sha  $jar" | shasum -a 256 -c --status || { echo "formal: $jar is not tla2tools $version" >&2; exit 1; }
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+tlc() { java -XX:+UseParallelGC -cp "$jar" tlc2.TLC -workers auto -metadir "$(mktemp -d "$work/meta.XXXX")" -config "$2" "$1" 2>&1; }
+
+out=$(tlc formal/Duty.tla formal/Duty.cfg) || true
+if ! grep -q "No error has been found" <<<"$out"; then
+  printf '%s\n' "$out" >&2
+  echo "formal: formal/Duty.tla breaks a property; read the trace above in the code's words" >&2
+  exit 1
+fi
+grep -E "distinct states found" <<<"$out" | sed 's/^/formal: /'
+[ "${1:-}" = --no-mutants ] && exit 0
+
+# Each row: the property, the model text to break, the broken text, and the Swift change it stands for.
+mutants=(
+  "ShortcutsOnlyOnDuty	THEN onDuty /\\ ~recording ELSE	THEN onDuty ELSE	dockChanged re-registers shortcuts while recording"
+  "IconOnlyOnDuty	/\\ menu' = onDuty	/\\ menu' = (menu \\/ onDuty)	dockChanged never removes the icon"
+  "KnowsTheLid	THEN docked ELSE IF Builtin \\in active THEN	THEN docked ELSE IF active = {Builtin} THEN	isDocked asks for no external screen instead of no built-in one"
+  "LaptopNeverShaded	THEN ShadeAlpha(onDuty, level, enabled)	THEN ShadeAlpha(TRUE, level, enabled)	render ignores duty"
+  "EveryScreenShaded	IF a THEN built' = active /\\ at' = [s \\in active |-> s] /\\ shown' = active	IF a THEN built' = built /\\ at' = at /\\ shown' = built	the observer skips overlays.screensChanged"
+  "NoShadeWhenUndimmed	IF ~a THEN shown' = {}	IF ~a THEN shown' = shown	render at alpha 0 leaves windows ordered in"
+)
+caught=0
+for m in "${mutants[@]}"; do
+  IFS=$'\t' read -r prop from to why <<<"$m"
+  mkdir -p "$work/m"
+  MUT_FROM=$from MUT_TO=$to python3 -c '
+import os, sys
+s = open(sys.argv[1]).read(); f = os.environ["MUT_FROM"]
+assert s.count(f) == 1, "mutant anchor not found once: " + f
+open(sys.argv[2], "w").write(s.replace(f, os.environ["MUT_TO"]))' formal/Duty.tla "$work/m/Duty.tla"
+  printf 'CONSTANTS\n  Externals = {"e1", "e2"}\nSPECIFICATION Spec\nINVARIANTS\n  TypeOK\n  %s\n' "$prop" >"$work/m/Duty.cfg"
+  result=$(tlc "$work/m/Duty.tla" "$work/m/Duty.cfg") || true
+  if grep -q "Invariant $prop is violated" <<<"$result"; then
+    caught=$((caught + 1)); echo "caught: $prop ($why)"
+  else
+    echo "MISSED: $prop ($why)" >&2
+  fi
+done
+echo "formal mutants: $caught/${#mutants[@]} caught"
+[ "$caught" = "${#mutants[@]}" ]
