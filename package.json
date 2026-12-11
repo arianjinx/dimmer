@@ -4,11 +4,13 @@
   "author": "arianjinx (https://arianpradana.me)",
   "private": true,
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "start": "swift run Dimmer",
     "test": "swift test",
     "check": "scripts/verify.sh",
     "bench": "scripts/bench",
     "bundle": "scripts/bundle.sh",
-    "install:app": "scripts/bundle.sh --install"
+    "install:app": "scripts/bundle.sh --install",
+    "score": "scripts/score"
   }
 }
