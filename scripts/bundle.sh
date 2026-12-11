@@ -8,8 +8,9 @@ name="Dimmer"
 app="dist/$name.app"
 version=$(bun -e 'console.log((await Bun.file("package.json").json()).version ?? "0.1.0")')
 
-swift build -c release --arch arm64 --arch x86_64 2>&1 | grep -v 'x86_64 architecture is deprecated' >&2 || true
-bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Dimmer
+build=(swift build -c release --arch arm64 --arch x86_64 -Xswiftc -Osize)
+"${build[@]}" 2>&1 | grep -v 'x86_64 architecture is deprecated' >&2 || true
+bin=$("${build[@]}" --show-bin-path)/Dimmer
 [ "$(lipo -archs "$bin")" = "x86_64 arm64" ] || { echo "bundle: $bin is not universal" >&2; exit 1; }
 
 rm -rf "$app"
@@ -18,7 +19,9 @@ cp assets/Assets.car "$app/Contents/Resources/Assets.car"
 cp assets/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 cp -R assets/Localizations/*.lproj "$app/Contents/Resources/"
 cp "$bin" "$app/Contents/MacOS/$name"
-strip -x "$app/Contents/MacOS/$name"
+# Crash logs symbolicate against the dSYM, so the shipped binary can drop every symbol it does not export.
+dsymutil "$bin" -o ".build/$name.dSYM" 2>/dev/null
+strip -S -x -T "$app/Contents/MacOS/$name"
 
 cat >"$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
