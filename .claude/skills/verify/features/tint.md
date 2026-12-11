@@ -1,13 +1,13 @@
-# Shade color
+# Color
 
 ## Sub-features
 
-- Black, Warm, Amber or Red, from Settings › Shade color.
+- Black, Warm, Amber or Red, from Settings › Color.
 - The color never changes the alpha, so the 10% floor holds in every color.
 
 ## How to get to it (user POV)
 
-Menu › Settings… › Shade color.
+Menu › Settings… › Color.
 
 ## Driving it with scripts/drive
 

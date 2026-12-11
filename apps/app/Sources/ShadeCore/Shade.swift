@@ -9,9 +9,9 @@ public enum Action: String, CaseIterable, Sendable {
 
   public var title: String {
     switch self {
-    case .toggle: localized("Toggle shade")
-    case .brighter: localized("Turn up brightness")
-    case .dimmer: localized("Turn down brightness")
+    case .toggle: localized("Dim screens")
+    case .brighter: localized("Increase brightness")
+    case .dimmer: localized("Decrease brightness")
     }
   }
 }

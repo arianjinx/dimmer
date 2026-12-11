@@ -1,6 +1,3 @@
-"Toggle shade" = "开关调暗";
-"Turn up brightness" = "调高亮度";
-"Turn down brightness" = "调低亮度";
 "Black" = "黑色";
 "Warm" = "暖色";
 "Amber" = "琥珀色";
@@ -16,12 +13,7 @@
 "Brighter" = "更亮";
 "Dimmer Settings" = "Dimmer 设置";
 "%d steps" = "%d 级";
-"Shortcut steps:" = "快捷键级数：";
-"Shade color:" = "调暗颜色：";
 "%@:" = "%@：";
-"Type shortcut…" = "按下快捷键…";
-"Record shortcut" = "录制快捷键";
-"Clear" = "清除";
 "Select All" = "全选";
 "Save" = "存储";
 "Save As" = "存储为";
@@ -53,6 +45,15 @@
 "Cycle Windows" = "循环切换窗口";
 "Reset to Defaults…" = "恢复默认设置…";
 "Reset Dimmer to its defaults?" = "将 Dimmer 恢复为默认设置？";
-"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "亮度、颜色、级数和快捷键将恢复为默认值。“登录时打开”和菜单栏位置保持不变。";
 "Reset" = "重置";
 "Cancel" = "取消";
+"Color:" = "颜色：";
+"Brightness steps:" = "亮度级数：";
+"Dim screens" = "调暗屏幕";
+"Increase brightness" = "调高亮度";
+"Decrease brightness" = "调低亮度";
+"Record Shortcut" = "录制快捷键";
+"Type Shortcut…" = "按下快捷键…";
+"Clear the %@ shortcut" = "清除“%@”的快捷键";
+"Use ⌘, ⌥ or ⌃ in the shortcut." = "快捷键需包含 ⌘、⌥ 或 ⌃。";
+"Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change." = "亮度、颜色、级数和快捷键将恢复为默认值。“Start at Login”和菜单栏位置保持不变。";

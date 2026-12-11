@@ -1,6 +1,3 @@
-"Toggle shade" = "Activar o desactivar la atenuación";
-"Turn up brightness" = "Subir el brillo";
-"Turn down brightness" = "Bajar el brillo";
 "Black" = "Negro";
 "Warm" = "Cálido";
 "Amber" = "Ámbar";
@@ -16,12 +13,7 @@
 "Brighter" = "Más brillo";
 "Dimmer Settings" = "Ajustes de Dimmer";
 "%d steps" = "%d pasos";
-"Shortcut steps:" = "Pasos del atajo:";
-"Shade color:" = "Color de atenuación:";
 "%@:" = "%@:";
-"Type shortcut…" = "Pulsa el atajo…";
-"Record shortcut" = "Grabar atajo";
-"Clear" = "Borrar";
 "Select All" = "Seleccionar todo";
 "Save" = "Guardar";
 "Save As" = "Guardar como";
@@ -53,6 +45,15 @@
 "Cycle Windows" = "Recorrer ventanas";
 "Reset to Defaults…" = "Restablecer valores por omisión…";
 "Reset Dimmer to its defaults?" = "¿Restablecer Dimmer a sus valores por omisión?";
-"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "El brillo, el color, los pasos y las funciones rápidas vuelven a sus valores por omisión. «Abrir al iniciar sesión» y la posición en la barra de menús no cambian.";
 "Reset" = "Restablecer";
 "Cancel" = "Cancelar";
+"Color:" = "Color:";
+"Brightness steps:" = "Niveles de brillo:";
+"Dim screens" = "Atenuar pantallas";
+"Increase brightness" = "Subir el brillo";
+"Decrease brightness" = "Bajar el brillo";
+"Record Shortcut" = "Grabar atajo";
+"Type Shortcut…" = "Pulsa el atajo…";
+"Clear the %@ shortcut" = "Borrar el atajo de «%@»";
+"Use ⌘, ⌥ or ⌃ in the shortcut." = "Usa ⌘, ⌥ o ⌃ en el atajo.";
+"Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change." = "El brillo, el color, los niveles y los atajos vuelven a sus valores por omisión. «Start at Login» y la posición en la barra de menús no cambian.";

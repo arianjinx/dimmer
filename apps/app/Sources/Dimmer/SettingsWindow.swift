@@ -1,19 +1,35 @@
 import AppKit
 import ShadeCore
 
+/// An accessory app has no main menu, so nothing maps Escape or ⌘W to Close unless the window does.
+final class ClosableWindow: NSWindow {
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+    let commandW = flags == .command && event.charactersIgnoringModifiers == "w"
+    let escape = flags.isEmpty && event.keyCode == 53
+    guard commandW || escape else { return super.performKeyEquivalent(with: event) }
+    performClose(nil)
+    return true
+  }
+}
+
 /// Built on first open only, so an app that is never configured never pays for it.
 final class SettingsWindow: NSObject, NSWindowDelegate {
+  private static let controlWidth: CGFloat = 160
+  private static let columnWidth: CGFloat = controlWidth + 24
+
   private let window: NSWindow
   private unowned let controller: Controller
   private var recorders: [Action: NSButton] = [:]
+  private var clears: [Action: NSButton] = [:]
+  private var warnings: [Action: (row: NSGridRow, text: NSTextField)] = [:]
   private var recording: (action: Action, monitor: Any)?
-  private let warning = NSTextField(wrappingLabelWithString: "")
   private let steps = NSPopUpButton()
   private let tint = NSPopUpButton()
 
   init(controller: Controller) {
     self.controller = controller
-    window = NSWindow(
+    window = ClosableWindow(
       contentRect: NSRect(x: 0, y: 0, width: 420, height: 270), styleMask: [.titled, .closable],
       backing: .buffered, defer: true)
     super.init()
@@ -24,50 +40,68 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     steps.addItems(withTitles: Shade.stepChoices.map { String(format: localized("%d steps"), $0) })
     steps.target = self
     steps.action = #selector(stepsChanged(_:))
-
     tint.addItems(withTitles: Tint.allCases.map(\.title))
     tint.target = self
     tint.action = #selector(tintChanged(_:))
+    for popup in [tint, steps] { popup.widthAnchor.constraint(equalToConstant: Self.controlWidth).isActive = true }
 
-    var rows: [[NSView]] = [[label(localized("Shade color:")), tint], [label(localized("Shortcut steps:")), steps]]
+    let grid = NSGridView(views: [labelled(localized("Color:"), tint)])
     for action in Action.allCases {
-      let button = NSButton(title: "", target: self, action: #selector(record(_:)))
-      button.tag = Action.allCases.firstIndex(of: action)!
-      button.widthAnchor.constraint(equalToConstant: 150).isActive = true
-      let clear = NSButton(
-        image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: localized("Clear"))!,
-        target: self, action: #selector(clear(_:)))
-      clear.isBordered = false
-      clear.tag = button.tag
-      recorders[action] = button
-      rows.append([label(String(format: localized("%@:"), action.title)), NSStackView(views: [button, clear])])
+      grid.addRow(with: recorderRow(for: action))
+      let text = NSTextField(wrappingLabelWithString: "")
+      text.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+      text.preferredMaxLayoutWidth = Self.columnWidth - 24
+      let icon = NSImageView(
+        image: NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)!)
+      icon.contentTintColor = .systemOrange
+      icon.symbolConfiguration = .init(pointSize: NSFont.smallSystemFontSize, weight: .regular)
+      let warning = NSStackView(views: [icon, text])
+      warning.alignment = .firstBaseline
+      warning.spacing = 4
+      let row = grid.addRow(with: [NSGridCell.emptyContentView, warning])
+      row.topPadding = -4
+      row.isHidden = true
+      warnings[action] = (row, text)
     }
-    let grid = NSGridView(views: rows)
+    grid.addRow(with: labelled(localized("Brightness steps:"), steps))
     grid.column(at: 0).xPlacement = .trailing
-    grid.rowSpacing = 12
-    grid.columnSpacing = 12
-    warning.textColor = .systemRed
-    warning.preferredMaxLayoutWidth = 360
-    warning.isHidden = true
+    grid.column(at: 1).width = Self.columnWidth
+    grid.rowAlignment = .firstBaseline
+    grid.rowSpacing = 8
+    grid.columnSpacing = 8
+    grid.row(at: 1).topPadding = 12
+
+    let separator = NSBox()
+    separator.boxType = .separator
     let reset = NSButton(title: localized("Reset to Defaults…"), target: self, action: #selector(confirmReset))
-    let content = NSStackView(views: [grid, warning, reset, Signature.shared.creditButton()])
+    let content = NSStackView(views: [grid, separator, reset, Signature.shared.creditButton()])
     content.orientation = .vertical
     content.alignment = .leading
-    content.spacing = 16
+    content.spacing = 12
+    content.setCustomSpacing(20, after: grid)
     content.setCustomSpacing(8, after: reset)
-    content.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
+    content.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 20, right: 24)
+    separator.widthAnchor.constraint(equalTo: grid.widthAnchor).isActive = true
     window.contentView = content
+    window.autorecalculatesKeyViewLoop = true
+    window.initialFirstResponder = tint
     refreshControls()
     window.setContentSize(content.fittingSize)
+    window.center()
+    window.setFrameAutosaveName("Settings")
+    fitToContent(animate: false)
   }
 
   func show() {
     NSApp.activate()
-    window.center()
     window.makeKeyAndOrderFront(nil)
+    window.orderFrontRegardless()
   }
 
   func windowWillClose(_ notification: Notification) { stopRecording() }
+
+  /// Global hotkeys are off while recording, so leaving the window must give them back.
+  func windowDidResignKey(_ notification: Notification) { stopRecording() }
 
   @objc private func stepsChanged(_ sender: NSPopUpButton) { Store.steps = Shade.stepChoices[sender.indexOfSelectedItem] }
 
@@ -75,29 +109,47 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
   @objc private func clear(_ sender: NSButton) {
     stopRecording()
+    showWarning(nil)
     controller.setHotkey(nil, for: Action.allCases[sender.tag])
     refreshLabels()
   }
 
-  /// Global hotkeys would swallow the combination being typed, so they are off while recording.
+  /// A click on the recorder that is listening cancels it. Global hotkeys would swallow the combination
+  /// being typed, so they are off while recording.
   @objc private func record(_ sender: NSButton) {
-    stopRecording()
     let action = Action.allCases[sender.tag]
-    controller.setRecording(true)
+    let wasRecording = recording?.action == action
+    stopRecording()
     showWarning(nil)
-    sender.title = localized("Type shortcut…")
+    guard !wasRecording else { return }
+    controller.setRecording(true)
+    sender.state = .on
+    sender.title = localized("Type Shortcut…")
     let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
-      if event.keyCode == 53 {  // Escape
+      guard !event.isARepeat else { return nil }
+      let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+      switch (event.keyCode, flags.isEmpty) {
+      case (53, true):
         stopRecording()
-      } else if let key = Hotkey(event: event) {
+      case (48, _):
+        stopRecording()
+        return event
+      case (51, true), (117, true):
+        controller.setHotkey(nil, for: action)
+        stopRecording()
+      default:
+        guard let key = Hotkey(event: event) else {
+          showWarning(localized("Use ⌘, ⌥ or ⌃ in the shortcut."), for: action)
+          NSSound.beep()
+          return nil
+        }
         if let held = controller.record(key, for: action) {
-          showWarning(held.message)
+          showWarning(held.message, for: action)
           NSSound.beep()
         } else {
+          showWarning(nil)
           stopRecording()
         }
-      } else {
-        NSSound.beep()
       }
       return nil
     }
@@ -116,7 +168,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     stopRecording()
     let alert = NSAlert()
     alert.messageText = localized("Reset Dimmer to its defaults?")
-    alert.informativeText = localized("Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are.")
+    alert.informativeText = localized("Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change.")
     alert.addButton(withTitle: localized("Reset")).hasDestructiveAction = true
     alert.addButton(withTitle: localized("Cancel"))
     alert.beginSheetModal(for: window) { [unowned self] response in
@@ -135,14 +187,73 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
   private func refreshLabels() {
     let keys = Store.hotkeys()
-    for (action, button) in recorders { button.title = keys[action]?.label ?? localized("Record shortcut") }
+    for (action, button) in recorders {
+      button.state = .off
+      clears[action]?.isHidden = keys[action] == nil
+      if let key = keys[action] {
+        button.title = key.label
+      } else {
+        let center = NSMutableParagraphStyle()
+        center.alignment = .center
+        button.attributedTitle = NSAttributedString(
+          string: localized("Record Shortcut"),
+          attributes: [.foregroundColor: NSColor.secondaryLabelColor, .font: NSFont.systemFont(ofSize: NSFont.systemFontSize), .paragraphStyle: center])
+      }
+    }
   }
 
-  private func showWarning(_ text: String?) {
-    warning.stringValue = text ?? ""
-    warning.isHidden = text == nil
-    window.setContentSize(window.contentView?.fittingSize ?? window.frame.size)
+  /// Shows `text` under the recorder of `action`, or hides every warning, and tells VoiceOver.
+  private func showWarning(_ text: String?, for action: Action? = nil) {
+    let wanted = text == nil ? nil : action
+    let shown = { Action.allCases.filter { self.warnings[$0]?.row.isHidden == false } }
+    let before = shown()
+    for (each, warning) in warnings {
+      warning.row.isHidden = each != wanted
+      warning.text.stringValue = each == wanted ? text ?? "" : ""
+    }
+    if let text, let wanted, let field = warnings[wanted]?.text {
+      NSAccessibility.post(
+        element: field, notification: .announcementRequested,
+        userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
+    if shown() != before || wanted != nil { fitToContent(animate: window.isVisible) }
   }
 
-  private func label(_ text: String) -> NSTextField { NSTextField(labelWithString: text) }
+  /// Resizes to the content with the title bar held still, so controls never jump under the pointer.
+  private func fitToContent(animate: Bool) {
+    guard let size = window.contentView?.fittingSize else { return }
+    var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+    frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
+    window.setFrame(frame, display: true, animate: animate)
+  }
+
+  private func recorderRow(for action: Action) -> [NSView] {
+    let tag = Action.allCases.firstIndex(of: action)!
+    let button = NSButton(title: "", target: self, action: #selector(record(_:)))
+    button.setButtonType(.pushOnPushOff)
+    button.tag = tag
+    button.widthAnchor.constraint(equalToConstant: Self.controlWidth).isActive = true
+    let clear = NSButton(
+      image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: nil)!,
+      target: self, action: #selector(clear(_:)))
+    clear.isBordered = false
+    clear.symbolConfiguration = .init(pointSize: 13, weight: .regular)
+    clear.contentTintColor = .tertiaryLabelColor
+    clear.tag = tag
+    clear.setAccessibilityLabel(String(format: localized("Clear the %@ shortcut"), action.title))
+    for size in [clear.widthAnchor, clear.heightAnchor] { size.constraint(equalToConstant: 20).isActive = true }
+    recorders[action] = button
+    clears[action] = clear
+    let label = NSTextField(labelWithString: String(format: localized("%@:"), action.title))
+    button.setAccessibilityTitleUIElement(label)
+    let controls = NSStackView(views: [button, clear])
+    controls.spacing = 4
+    return [label, controls]
+  }
+
+  private func labelled(_ text: String, _ control: NSControl) -> [NSView] {
+    let label = NSTextField(labelWithString: text)
+    control.setAccessibilityTitleUIElement(label)
+    return [label, control]
+  }
 }
