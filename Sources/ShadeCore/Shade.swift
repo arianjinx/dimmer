@@ -1,13 +1,17 @@
 // Pure model of the shade. The app renders it; nothing here touches AppKit.
+import Foundation
+
+/// The text for `key` in the person's language, from the app's Localizable.strings, or `key` itself.
+public func localized(_ key: String) -> String { Bundle.main.localizedString(forKey: key, value: nil, table: nil) }
 
 public enum Action: String, CaseIterable, Sendable {
   case toggle, brighter, dimmer
 
   public var title: String {
     switch self {
-    case .toggle: "Toggle shade"
-    case .brighter: "Turn up brightness"
-    case .dimmer: "Turn down brightness"
+    case .toggle: localized("Toggle shade")
+    case .brighter: localized("Turn up brightness")
+    case .dimmer: localized("Turn down brightness")
     }
   }
 }
@@ -99,10 +103,10 @@ public enum Tint: String, CaseIterable, Sendable {
 
   public var title: String {
     switch self {
-    case .black: "Black"
-    case .warm: "Warm"
-    case .amber: "Amber"
-    case .red: "Red"
+    case .black: localized("Black")
+    case .warm: localized("Warm")
+    case .amber: localized("Amber")
+    case .red: localized("Red")
     }
   }
 

@@ -15,6 +15,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp assets/Assets.car "$app/Contents/Resources/Assets.car"
 cp assets/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+cp -R assets/Localizations/*.lproj "$app/Contents/Resources/"
 cp "$bin" "$app/Contents/MacOS/$name"
 strip -x "$app/Contents/MacOS/$name"
 
@@ -24,6 +25,7 @@ cat >"$app/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key><string>$name</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleDisplayName</key><string>$name</string>
   <key>CFBundleIdentifier</key><string>me.arianpradana.dimmer</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>

@@ -6,10 +6,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   private let item = Signature.shared.statusItem(length: NSStatusItem.squareLength)
   private let menu = NSMenu()
   private let slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
-  private let enableItem = NSMenuItem(title: "Dim Screens", action: #selector(toggle), keyEquivalent: "")
+  private let enableItem = NSMenuItem(title: localized("Dim Screens"), action: #selector(toggle), keyEquivalent: "")
   private unowned let controller: Controller
   private static let bright = NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Dimmer")
-  private static let dim = NSImage(systemSymbolName: "sun.min", accessibilityDescription: "Dimmer, dimming")
+  private static let dim = NSImage(systemSymbolName: "sun.min", accessibilityDescription: localized("Dimmer, dimming"))
 
   init(controller: Controller) {
     self.controller = controller
@@ -24,7 +24,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     menu.addItem(sliderItem)
     menu.addItem(.separator())
     menu.addItem(enableItem)
-    Signature.shared.menuFooter(settings: action("Settings…", #selector(openSettings), key: ",")).forEach(menu.addItem)
+    Signature.shared.menuFooter(settings: action(localized("Settings…"), #selector(openSettings), key: ",")).forEach(menu.addItem)
     menu.delegate = self
     item.menu = menu
   }
@@ -66,8 +66,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
   private func sliderRow() -> NSView {
     let row = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 32))
-    let low = NSImageView(image: NSImage(systemSymbolName: "sun.min", accessibilityDescription: "Dimmer")!)
-    let high = NSImageView(image: NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Brighter")!)
+    let low = NSImageView(image: NSImage(systemSymbolName: "sun.min", accessibilityDescription: localized("Darker"))!)
+    let high = NSImageView(image: NSImage(systemSymbolName: "sun.max", accessibilityDescription: localized("Brighter"))!)
     for icon in [low, high] { icon.contentTintColor = .secondaryLabelColor }
     low.frame = NSRect(x: 14, y: 7, width: 18, height: 18)
     slider.frame = NSRect(x: 38, y: 6, width: 184, height: 20)

@@ -15,12 +15,12 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
       contentRect: NSRect(x: 0, y: 0, width: 420, height: 270), styleMask: [.titled, .closable],
       backing: .buffered, defer: true)
     super.init()
-    window.title = "Dimmer Settings"
+    window.title = localized("Dimmer Settings")
     window.isReleasedWhenClosed = false
     window.delegate = self
 
     let steps = NSPopUpButton()
-    steps.addItems(withTitles: Shade.stepChoices.map { "\($0) steps" })
+    steps.addItems(withTitles: Shade.stepChoices.map { String(format: localized("%d steps"), $0) })
     steps.selectItem(at: Shade.stepChoices.firstIndex(of: Store.steps) ?? 1)
     steps.target = self
     steps.action = #selector(stepsChanged(_:))
@@ -31,18 +31,18 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     tint.target = self
     tint.action = #selector(tintChanged(_:))
 
-    var rows: [[NSView]] = [[label("Shade color:"), tint], [label("Shortcut steps:"), steps]]
+    var rows: [[NSView]] = [[label(localized("Shade color:")), tint], [label(localized("Shortcut steps:")), steps]]
     for action in Action.allCases {
       let button = NSButton(title: "", target: self, action: #selector(record(_:)))
       button.tag = Action.allCases.firstIndex(of: action)!
       button.widthAnchor.constraint(equalToConstant: 150).isActive = true
       let clear = NSButton(
-        image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Clear")!,
+        image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: localized("Clear"))!,
         target: self, action: #selector(clear(_:)))
       clear.isBordered = false
       clear.tag = button.tag
       recorders[action] = button
-      rows.append([label(action.title + ":"), NSStackView(views: [button, clear])])
+      rows.append([label(String(format: localized("%@:"), action.title)), NSStackView(views: [button, clear])])
     }
     let grid = NSGridView(views: rows)
     grid.column(at: 0).xPlacement = .trailing
@@ -85,7 +85,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     let action = Action.allCases[sender.tag]
     controller.setRecording(true)
     showWarning(nil)
-    sender.title = "Type shortcut…"
+    sender.title = localized("Type shortcut…")
     let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
       if event.keyCode == 53 {  // Escape
         stopRecording()
@@ -114,7 +114,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
   private func refreshLabels() {
     let keys = Store.hotkeys()
-    for (action, button) in recorders { button.title = keys[action]?.label ?? "Record shortcut" }
+    for (action, button) in recorders { button.title = keys[action]?.label ?? localized("Record shortcut") }
   }
 
   private func showWarning(_ text: String?) {

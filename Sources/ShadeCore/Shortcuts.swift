@@ -1,3 +1,5 @@
+import Foundation
+
 /// Carbon modifier bits, as RegisterEventHotKey and CopySymbolicHotKeys use them.
 public enum Modifier {
   public static let command: UInt32 = 0x100
@@ -36,10 +38,11 @@ public enum Conflict: Equatable, Sendable {
   /// The sentence the recorder shows when it refuses the shortcut.
   public var message: String {
     switch self {
-    case .system: "macOS already uses this shortcut. Pick another."
-    case .appMenus(let command): "Apps use this shortcut for \(command). Pick another."
-    case .action(let action): "This shortcut is already set for \(action.title). Pick another."
-    case .otherApp: "Another app already uses this shortcut. Pick another."
+    case .system: localized("macOS already uses this shortcut. Pick another.")
+    case .appMenus(let command):
+      String(format: localized("Apps use this shortcut for %@. Pick another."), localized(command))
+    case .action(let action): String(format: localized("This shortcut is already set for %@. Pick another."), action.title)
+    case .otherApp: localized("Another app already uses this shortcut. Pick another.")
     }
   }
 }
