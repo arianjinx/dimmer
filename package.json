@@ -1,6 +1,7 @@
 {
   "name": "dimmer",
   "version": "0.1.0",
+  "author": "arianjinx (https://arianpradana.me)",
   "private": true,
   "scripts": {
     "start": "swift run Dimmer",

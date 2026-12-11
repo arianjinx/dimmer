@@ -6,7 +6,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
   private let menu = NSMenu()
   private let slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
-  private let enableItem = NSMenuItem(title: "Enable Shade", action: #selector(toggle), keyEquivalent: "")
+  private let enableItem = NSMenuItem(title: "Dim Screens", action: #selector(toggle), keyEquivalent: "")
   private unowned let controller: Controller
   private static let bright = NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Dimmer")
   private static let dim = NSImage(systemSymbolName: "sun.min", accessibilityDescription: "Dimmer, dimming")
@@ -24,13 +24,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     menu.addItem(sliderItem)
     menu.addItem(.separator())
     menu.addItem(enableItem)
-    menu.addItem(.separator())
-    menu.addItem(action("About", #selector(about)))
-    let settings = action("Settings…", #selector(openSettings), key: ",")
-    settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
-    menu.addItem(settings)
-    menu.addItem(.separator())
-    menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    Signature.shared.menuFooter(settings: action("Settings…", #selector(openSettings), key: ",")).forEach(menu.addItem)
     menu.delegate = self
     item.menu = menu
   }
@@ -44,6 +38,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   func isStatusButton(_ window: NSWindow?) -> Bool { window != nil && window === item.button?.window }
 
   func menuWillOpen(_ menu: NSMenu) {
+    Signature.shared.refresh()
     slider.doubleValue = controller.shade.brightness
     enableItem.state = controller.shade.isEnabled ? .on : .off
   }
@@ -53,11 +48,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   @objc private func sliderMoved() { controller.setBrightness(slider.doubleValue, persist: false) }
   @objc private func toggle() { controller.perform(.toggle) }
   @objc private func openSettings() { controller.openSettings() }
-
-  @objc private func about() {
-    NSApp.activate()
-    NSApp.orderFrontStandardAboutPanel(nil)
-  }
 
   private func action(_ title: String, _ selector: Selector, key: String = "") -> NSMenuItem {
     let item = NSMenuItem(title: title, action: selector, keyEquivalent: key)

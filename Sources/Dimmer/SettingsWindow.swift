@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 import ShadeCore
 
 /// Built on first open only, so an app that is never configured never pays for it.
@@ -19,17 +18,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     window.isReleasedWhenClosed = false
     window.delegate = self
 
-    let login = NSButton(checkboxWithTitle: "Start at login", target: self, action: #selector(toggleLogin(_:)))
-    login.state = LoginItem.enabled ? .on : .off
-    login.isEnabled = LoginItem.available
-
     let steps = NSPopUpButton()
     steps.addItems(withTitles: Shade.stepChoices.map { "\($0) steps" })
     steps.selectItem(at: Shade.stepChoices.firstIndex(of: Store.steps) ?? 1)
     steps.target = self
     steps.action = #selector(stepsChanged(_:))
 
-    var rows: [[NSView]] = [[label("General:"), login], [label("Shortcut steps:"), steps]]
+    var rows: [[NSView]] = [[label("Shortcut steps:"), steps]]
     for action in Action.allCases {
       let button = NSButton(title: "", target: self, action: #selector(record(_:)))
       button.tag = Action.allCases.firstIndex(of: action)!
@@ -44,16 +39,16 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
     let grid = NSGridView(views: rows)
     grid.column(at: 0).xPlacement = .trailing
-    grid.rowSpacing = 10
-    grid.translatesAutoresizingMaskIntoConstraints = false
-    let content = NSView()
-    content.addSubview(grid)
-    NSLayoutConstraint.activate([
-      grid.centerXAnchor.constraint(equalTo: content.centerXAnchor),
-      grid.centerYAnchor.constraint(equalTo: content.centerYAnchor),
-    ])
+    grid.rowSpacing = 12
+    grid.columnSpacing = 12
+    let content = NSStackView(views: [grid, Signature.shared.creditButton()])
+    content.orientation = .vertical
+    content.alignment = .leading
+    content.spacing = 16
+    content.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
     window.contentView = content
     refreshLabels()
+    window.setContentSize(content.fittingSize)
   }
 
   func show() {
@@ -63,11 +58,6 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   }
 
   func windowWillClose(_ notification: Notification) { stopRecording() }
-
-  @objc private func toggleLogin(_ sender: NSButton) {
-    LoginItem.set(sender.state == .on)
-    sender.state = LoginItem.enabled ? .on : .off
-  }
 
   @objc private func stepsChanged(_ sender: NSPopUpButton) { Store.steps = Shade.stepChoices[sender.indexOfSelectedItem] }
 
@@ -111,24 +101,4 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   }
 
   private func label(_ text: String) -> NSTextField { NSTextField(labelWithString: text) }
-}
-
-/// Only the packaged app can be a login item; a bare `swift run` binary has no bundle id.
-enum LoginItem {
-  static let available = Bundle.main.bundleIdentifier != nil
-  static var enabled: Bool { SMAppService.mainApp.status == .enabled }
-
-  static func set(_ on: Bool) {
-    do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch {
-      FileHandle.standardError.write(Data("login item: \(error)\n".utf8))
-    }
-  }
-
-  /// On the first run the app adds itself; after that the setting decides.
-  static func enableOnFirstRun() {
-    let key = "loginItemConfigured"
-    guard available, !UserDefaults.standard.bool(forKey: key) else { return }
-    set(true)
-    UserDefaults.standard.set(true, forKey: key)
-  }
 }
