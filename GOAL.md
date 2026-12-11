@@ -6,7 +6,7 @@ Dimmer climbs a ladder with pstack's poteto-mode Hillclimb. Each rung has a numb
 |---|---|---|---|---|---|
 | R0 | Gate | All three | `scripts/verify.sh` passes: tests, a release build, and no secret, home path or agent in a commit | yes | yes |
 | R1 | Rules | Never wrong | rules of the shade model held by a seeded property test in the `Properties` suite, of the 5 below | 0/5 | 5/5 |
-| R2 | Package | Never wrong | checks the packaged `dist/Dimmer.app` passes: it builds, its signature verifies, bundle id `me.arianpradana.dimmer`, no Dock icon, version from `package.json`, minimum macOS 14.0 | 6/6 | 6/6 |
+| R2 | Package | Never wrong | checks the packaged `dist/Dimmer.app` passes: it builds, its signature verifies, bundle id `me.arianpradana.dimmer`, no Dock icon, version from `package.json`, the minimum macOS that `Package.swift` targets | 6/6 | 6/6 |
 | R3 | Overlay | Never wrong | `--bench`: at 50% the overlay is on screen within 5 s, and at full brightness no overlay window stays on screen | 2/2 | 2/2 |
 | R4 | Speed | Never slow | `--bench`: numbers at or under the best Dimmer has measured: launch to overlay 150 ms, footprint 12.5 MB, idle CPU 0.23 ms a second, binary 140 KB | 1/4 | 4/4 |
 | R5 | Memory | Never slow | `--bench`: the empty AppKit status-item app's 11.6 MB as a share of Dimmer's footprint, with the profile's `hot_spot` | 87% | 100% |

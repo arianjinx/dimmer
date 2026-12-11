@@ -47,7 +47,8 @@ check "bundle id is not me.arianpradana.dimmer" test "$(plist_get CFBundleIdenti
 check "LSUIElement is not true, so a Dock icon shows" test "$(plist_get LSUIElement)" = true
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json)
 check "CFBundleShortVersionString is not package.json's $version" test "$(plist_get CFBundleShortVersionString)" = "$version"
-check "LSMinimumSystemVersion is not the 14.0 that Package.swift targets" test "$(plist_get LSMinimumSystemVersion)" = 14.0
+minimum=$(sed -n 's/.*\.macOS(\.v\([0-9]*\)).*/\1.0/p' Package.swift)
+check "LSMinimumSystemVersion is not the $minimum that Package.swift targets" test "$(plist_get LSMinimumSystemVersion)" = "$minimum"
 r2_total=6 r2_pass=$((6 - ${#r2_fails[@]}))
 
 r3=null r4=null r5=null
