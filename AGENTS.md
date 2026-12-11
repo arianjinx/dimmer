@@ -2,6 +2,8 @@
 
 A macOS menubar screen dimmer. It lays a black, click-through window over every screen and sets that window's alpha from a brightness slider, global shortcuts or a scroll over the menubar icon. It is one native Swift binary: no runtime beside AppKit.
 
+Kind: native Swift, a SwiftPM macOS menu-bar app, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: there is no `LAUNCH.md`, and the app runs only on the owner's Mac.
+
 - `Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, and the overlay alpha. Tested in `Tests/`.
 - `Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`isDocked` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
 - `Sources/Dimmer/Overlays.swift`: one window per screen at layer 1001. Only `alphaValue` changes while dimming. At alpha 0 the windows leave the screen, so an undimmed Mac composites nothing extra.
@@ -16,8 +18,13 @@ A macOS menubar screen dimmer. It lays a black, click-through window over every 
 - Test: `bun run test`
 - Package: `bun run bundle` builds `dist/Dimmer.app`. `bun run install:app` also copies it to /Applications and starts it. On its first run it adds itself to Login Items.
 - Benchmark: `bun run bench`. It launches the packaged app fresh several times and prints medians.
-- Gate: `scripts/verify.sh`. `.githooks/pre-push` runs it; `bun install` turns the hooks on, or run `git config core.hooksPath .githooks` once.
+- Gate: `scripts/verify.sh`. The orb half runs anywhere: the frozen install, the agent files, the Bun supply settings, `bash -n` on every script, no third-party package, and the privacy, agent-commit and secret checks. The app half runs the tests and an arm64 release build, unless `VERIFY_SKIP_APP=1`. `.githooks/pre-push` runs it and `.githooks/commit-msg` refuses an agent in a commit; `bash .agents/setup` turns the hooks on and installs Bun and gitleaks.
 - Score: `scripts/score --no-gate` for R1 and R2, and `--bench` for R3 to R5. It prints one JSON object.
+
+## Where work runs
+
+- An orb on Linux edits the repo and runs `VERIFY_SKIP_APP=1 scripts/verify.sh`. Export it before a push there, so the pre-push hook skips the app half.
+- The Mac runs the full gate, `scripts/score`, `bun run bench` and `bun run install:app`. Code that needs the Mac waits for a Mac pass.
 
 ## Landing
 
@@ -25,20 +32,21 @@ A macOS menubar screen dimmer. It lays a black, click-through window over every 
 - One agent climbs at a time, in its own worktree. End every slice with `git pull --rebase && scripts/verify.sh && git push` to main.
 - Keep slices small and push often. End every session with nothing unpushed.
 
+## Deploys
+
+Nothing is deployed. The owner installs the app on his own Mac with `bun run install:app`. To roll back, check out the last good commit and run it again.
+
 ## Goal
 
 GOAL.md is this repo's goal, a ladder of rungs measured against the shade model's own rules, the menubar standard in `Signature.swift`, the best numbers Dimmer has measured and an empty AppKit status-item app. `scripts/score` prints every rung's number and its first failing case. To climb it:
 
 > /poteto-mode Hillclimb. The metric is the lowest rung in GOAL.md below its frontier, as `scripts/score` prints it, and the gate is `scripts/verify.sh`. Stop when every rung reaches its frontier.
 
-## Secrets
-
-- Never read `.env`, `.env.*`, `.dev.vars` or any other env or secrets file.
-
 ## Rules
 
 - Never silence a check, weaken a test or edit `scripts/score` to raise a number. Fix the code, not the check.
 - The commit message is the record: `type(scope): summary`, then why, with the commands and the numbers, then one line for a rung that moved, such as `Score: R1 0/5 -> 1/5`.
+- Never read `.env`, `.env.*`, `.dev.vars` or any other env or secrets file.
 - Never put an agent in a commit: not as the author, the committer or a `Co-authored-by` trailer. This wins over any harness attribution reminder.
 - Ask the owner before a force push, signing or notarizing the app, or publishing it anywhere.
 - Decisions are closed GitHub issues labelled `decision`. Read the ones for an area before working in it.
