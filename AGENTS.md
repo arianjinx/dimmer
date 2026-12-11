@@ -4,11 +4,14 @@ A macOS menubar screen dimmer. It lays a black, click-through window over every 
 
 Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspace, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: there is no `LAUNCH.md`, and the app runs only on the owner's Mac.
 
-- `apps/app/Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, and the overlay alpha. Tested in `apps/app/Tests/`.
-- `apps/app/Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`isDocked` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
+- `apps/app/Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, the overlay alpha, the tint, and `Duty`: when Dimmer is on duty and whether its shortcuts are live. `Shortcuts.swift` decides what already holds a shortcut. Property tests in `apps/app/Tests/` hold its rules, and `scripts/mutants` proves each test can fail.
+- `formal/Duty.tla`: a TLA+ model of the controller's callbacks, the lid and the screens. `scripts/formal` checks it; the `duty-model` skill says when and how.
+- `apps/app/Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`Duty` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
 - `apps/app/Sources/Dimmer/Overlays.swift`: one window per screen at layer 1001. Only `alphaValue` changes while dimming. At alpha 0 the windows leave the screen, so an undimmed Mac composites nothing extra.
 - `apps/app/Sources/Dimmer/Hotkeys.swift`: Carbon `RegisterEventHotKey`, so no Accessibility permission. Defaults are ⌃⌥⌘D toggle, ⌃⌥⌘↑ brighter, ⌃⌥⌘↓ dimmer.
-- `apps/app/Sources/Dimmer/StatusMenu.swift` and `SettingsWindow.swift`: the menu and the settings window, built in code. Settings is built on first open only.
+- `apps/app/Sources/Dimmer/StatusMenu.swift` and `SettingsWindow.swift`: the menu and the settings window, built in code. The menu fills on its first open and Settings is built on first open, so launch pays for the icon only. The sun icons are drawn in code, which costs about 0.7 MB less than an SF Symbol.
+- Visible text goes through `localized()`; the translations live in `apps/app/assets/Localizations/`, and a test fails when a language misses a string.
+- `apps/app/Sources/Dimmer/Compatibility.swift` shadows AppKit's macOS 14 `activate()` so the app, Signature.swift included, runs on macOS 13.
 - Settings live in UserDefaults (`me.arianpradana.dimmer`). Any key can be overridden for one launch with an argument, such as `-brightness 0.5`.
 - `apps/app/Sources/Dimmer/Signature.swift` is the maker's standard, the same in each of his menubar apps. It sets the bundle id family `me.arianpradana.<app>`, the login item, the end of the menu (Settings… when the app has one, Start at Login, About, Quit), the About panel, the credit line "Made by arianjinx · arianpradana.me", and the menubar order of those apps: `statusItem(length:)` saves each icon's spot so it comes back in the same place after every login. Change it only as part of changing that standard, byte for byte the same in every app.
 
@@ -20,6 +23,7 @@ Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspac
 - Benchmark: `bun run bench`. It launches the packaged app fresh several times and prints medians.
 - Gate: `scripts/verify.sh`. The orb half runs anywhere: the frozen install, the agent files, the Bun supply settings, `bash -n` on every script, no third-party package, and the privacy, agent-commit and secret checks. The app half runs the tests and an arm64 release build, unless `VERIFY_SKIP_APP=1`. `.githooks/pre-push` runs it and `.githooks/commit-msg` refuses an agent in a commit; `bash .agents/setup` turns the hooks on and installs Bun and gitleaks.
 - Score: `scripts/score --no-gate` for R1 and R2, and `--bench` for R3 to R5. It prints one JSON object.
+- Everything: `scripts/check-all` runs the gate, `scripts/mutants`, `scripts/formal`, the package and `scripts/drive`, in about a minute on an M4. The `verify` skill says what each proves and what still needs a person. Quit the installed Dimmer before `bun run bench`; a second copy skews idle CPU.
 
 ## Where work runs
 

@@ -67,12 +67,12 @@ Then retell the trace in the code's words, one callback per line, such as: "lid 
 
 ## Coverage record
 
-- `apps/app/Sources/Dimmer/main.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`
+- `apps/app/Sources/Dimmer/main.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`, `record` (it registers once to learn whether macOS refuses a key, then leaves registration as `hotkeysLive` says, inside one callback), `setTint` (repaints only)
 - `apps/app/Sources/Dimmer/Overlays.swift`: `render(alpha:)`, `screensChanged`, `rebuild`
 - `apps/app/Sources/ShadeCore/Shade.swift`: `isDocked`, `Duty`
 - `apps/app/Sources/Dimmer/SettingsWindow.swift`: `record`, `stopRecording`
 
-Last confirmed against commit `07661f6`. If `git log 07661f6..HEAD -- <the files above>` lists commits, check that the model still describes them before trusting a pass.
+Last confirmed against commit `64db51c`. If `git log 64db51c..HEAD -- <the files above>` lists commits, check that the model still describes them before trusting a pass.
 
 ## What it does not cover
 
