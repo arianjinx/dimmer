@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds "dist/Dimmer.app". With --install, copies it to /Applications and starts it.
+# Builds "dist/Dimmer.app", a universal binary for Apple silicon and Intel Macs. With --install, copies it to /Applications and starts it.
 # On its first run the app adds itself to Login Items, so it starts after every restart.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -8,8 +8,9 @@ name="Dimmer"
 app="dist/$name.app"
 version=$(bun -e 'console.log((await Bun.file("package.json").json()).version ?? "0.1.0")')
 
-swift build -c release --arch arm64 >/dev/null
-bin=$(swift build -c release --arch arm64 --show-bin-path)/Dimmer
+swift build -c release --arch arm64 --arch x86_64 2>&1 | grep -v 'x86_64 architecture is deprecated' >&2 || true
+bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Dimmer
+[ "$(lipo -archs "$bin")" = "x86_64 arm64" ] || { echo "bundle: $bin is not universal" >&2; exit 1; }
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
