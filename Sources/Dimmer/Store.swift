@@ -20,6 +20,11 @@ enum Store {
   /// Keeps Dimmer on duty with the lid open too. The bench passes it so it measures on any Mac.
   static var showAlways: Bool { defaults.bool(forKey: "showAlways") }
 
+  static var tint: Tint {
+    get { Tint(saved: defaults.string(forKey: "tint")) }
+    set { defaults.set(newValue.rawValue, forKey: "tint") }
+  }
+
   static var steps: Int {
     get { Shade.stepChoices.contains(defaults.integer(forKey: "steps")) ? defaults.integer(forKey: "steps") : 10 }
     set { defaults.set(newValue, forKey: "steps") }

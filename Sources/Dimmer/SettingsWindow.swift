@@ -12,7 +12,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   init(controller: Controller) {
     self.controller = controller
     window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 420, height: 230), styleMask: [.titled, .closable],
+      contentRect: NSRect(x: 0, y: 0, width: 420, height: 270), styleMask: [.titled, .closable],
       backing: .buffered, defer: true)
     super.init()
     window.title = "Dimmer Settings"
@@ -25,7 +25,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     steps.target = self
     steps.action = #selector(stepsChanged(_:))
 
-    var rows: [[NSView]] = [[label("Shortcut steps:"), steps]]
+    let tint = NSPopUpButton()
+    tint.addItems(withTitles: Tint.allCases.map(\.title))
+    tint.selectItem(at: Tint.allCases.firstIndex(of: Store.tint) ?? 0)
+    tint.target = self
+    tint.action = #selector(tintChanged(_:))
+
+    var rows: [[NSView]] = [[label("Shade color:"), tint], [label("Shortcut steps:"), steps]]
     for action in Action.allCases {
       let button = NSButton(title: "", target: self, action: #selector(record(_:)))
       button.tag = Action.allCases.firstIndex(of: action)!
@@ -64,6 +70,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   func windowWillClose(_ notification: Notification) { stopRecording() }
 
   @objc private func stepsChanged(_ sender: NSPopUpButton) { Store.steps = Shade.stepChoices[sender.indexOfSelectedItem] }
+
+  @objc private func tintChanged(_ sender: NSPopUpButton) { controller.setTint(Tint.allCases[sender.indexOfSelectedItem]) }
 
   @objc private func clear(_ sender: NSButton) {
     stopRecording()

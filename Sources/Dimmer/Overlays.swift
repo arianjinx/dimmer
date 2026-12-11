@@ -1,4 +1,5 @@
 import AppKit
+import ShadeCore
 
 /// One black, click-through window per screen. Only `alphaValue` changes while dimming, which the
 /// window server applies without redrawing anything. At zero the windows leave the screen entirely,
@@ -6,6 +7,13 @@ import AppKit
 final class Overlays {
   private var windows: [NSWindow] = []
   private var alpha = 0.0
+  var tint = Store.tint {
+    didSet { for w in windows { w.backgroundColor = color } }
+  }
+  private var color: NSColor {
+    let c = tint.rgb
+    return NSColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
+  }
 
   func render(alpha: Double) {
     self.alpha = alpha
@@ -31,7 +39,7 @@ final class Overlays {
     windows = NSScreen.screens.map { screen in
       let w = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: true)
       w.isReleasedWhenClosed = false
-      w.backgroundColor = .black
+      w.backgroundColor = color
       w.isOpaque = false
       w.hasShadow = false
       w.ignoresMouseEvents = true

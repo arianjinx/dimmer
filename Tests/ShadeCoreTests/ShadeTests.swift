@@ -48,3 +48,10 @@ func `brightness stays inside the safe range`(input: Double, expected: Double) {
   s.step(.toggle, steps: 10)
   #expect(!s.isEnabled)
 }
+
+@Test func `an unknown saved tint falls back to black`() {
+  #expect(Tint(saved: nil) == .black)
+  #expect(Tint(saved: "sepia") == .black)
+  #expect(Tint(saved: "warm") == .warm)
+  #expect(Tint.black.rgb == (0, 0, 0))
+}

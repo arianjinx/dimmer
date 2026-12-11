@@ -81,6 +81,11 @@ final class Controller {
     }
   }
 
+  func setTint(_ tint: Tint) {
+    Store.tint = tint
+    overlays.tint = tint
+  }
+
   func openSettings() { settings.show() }
 
   func persist() { Store.save(shade) }

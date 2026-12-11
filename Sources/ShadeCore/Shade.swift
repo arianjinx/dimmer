@@ -92,3 +92,30 @@ public struct Hotkey: Codable, Hashable, Sendable {
     self.label = label
   }
 }
+
+/// The shade's color. Black only darkens; a tint also filters the color, such as warm for the evening.
+public enum Tint: String, CaseIterable, Sendable {
+  case black, warm, amber, red
+
+  public var title: String {
+    switch self {
+    case .black: "Black"
+    case .warm: "Warm"
+    case .amber: "Amber"
+    case .red: "Red"
+    }
+  }
+
+  /// Red, green and blue, each 0 to 1.
+  public var rgb: (red: Double, green: Double, blue: Double) {
+    switch self {
+    case .black: (0, 0, 0)
+    case .warm: (0.35, 0.18, 0.02)
+    case .amber: (0.55, 0.3, 0)
+    case .red: (0.5, 0, 0)
+    }
+  }
+
+  /// A saved value from an older or newer Dimmer falls back to black.
+  public init(saved: String?) { self = saved.flatMap(Tint.init(rawValue:)) ?? .black }
+}
