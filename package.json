@@ -1,0 +1,13 @@
+{
+  "name": "dimmer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "swift run Dimmer",
+    "test": "swift test",
+    "check": "scripts/verify.sh",
+    "bench": "scripts/bench",
+    "bundle": "scripts/bundle.sh",
+    "install:app": "scripts/bundle.sh --install"
+  }
+}
