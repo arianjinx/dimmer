@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Drives the packaged dist/Dimmer.app the way a person sees it: launches it with launch arguments,
+# reads its windows from the window server, and checks the overlay windows. The menubar icon is not
+# in the window list on macOS 26 and later, so the duty-model skill covers it, and a person sees it.
+# Usage: scripts/drive [path/to/Dimmer.app]. Builds dist/Dimmer.app first if missing.
+# Evidence: .build/drive/<case>.txt, the window list of each case. Kills only the processes it starts.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+app=${1:-dist/Dimmer.app}
+exe=$app/Contents/MacOS/Dimmer
+[ -x "$exe" ] || scripts/bundle.sh >/dev/null
+mkdir -p .build/drive
+swiftc -O scripts/windows.swift -o .build/windows 2>/dev/null
+
+caffeinate -u -t 1
+caffeinate -d -w $$ &
+pids=()
+trap 'for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done' EXIT
+
+screens() { .build/windows 0 | awk '$1 == "screen"'; }
+[ -n "$(screens)" ] || { echo "drive: no active display; wake the screen and run again" >&2; exit 1; }
+docked=$(screens | awk '$6 == 1 { b = 1 } END { print b ? 0 : 1 }')
+
+passed=0 failed=0
+# run <case> <wait-for: awk condition over the window list> <arguments...>
+run() {
+  local name=$1 want=$2; shift 2
+  local launcher=()
+  if [ "${1:-}" = --x86_64 ]; then launcher=(arch -x86_64); shift; fi
+  "${launcher[@]}" "$exe" -loginItemConfigured YES "$@" >/dev/null 2>&1 &
+  local pid=$! deadline=$((SECONDS + 5)) ok=0
+  pids+=("$pid")
+  sleep 0.5
+  while [ $SECONDS -lt $deadline ]; do
+    .build/windows "$pid" >".build/drive/$name.txt"
+    if awk "$want" ".build/drive/$name.txt"; then
+      sleep 0.6
+      .build/windows "$pid" >".build/drive/$name.txt"
+      if awk "$want" ".build/drive/$name.txt"; then ok=1; break; fi
+    fi
+    sleep 0.2
+  done
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  if [ $ok = 1 ]; then passed=$((passed + 1)); echo "pass: $name"; else failed=$((failed + 1)); echo "FAIL: $name" >&2; cat ".build/drive/$name.txt" >&2; fi
+}
+
+nscreens=$(screens | wc -l | tr -d ' ')
+# Each overlay sits at layer 1001 and matches one screen's bounds.
+covers='$1 == "screen" { s[$2" "$3" "$4" "$5] = 1; n++ } $1 == 1001 { o[$3" "$4" "$5" "$6] = $2; m++ }'
+dimmed() { echo "$covers END { for (k in s) if (!(k in o) || o[k] < $1 - 0.01 || o[k] > $1 + 0.01) exit 1; exit !(n == $nscreens && m == n) }"; }
+clear="$covers END { exit !(n == $nscreens && m == 0) }"
+
+run half "$(dimmed 0.5)" -showAlways YES -brightness 0.5 -enabled YES
+run floor-holds "$(dimmed 0.9)" -showAlways YES -brightness 0.01 -enabled YES
+run full-brightness-no-overlay "$clear" -showAlways YES -brightness 1 -enabled YES
+run shade-off-no-overlay "$clear" -showAlways YES -brightness 0.3 -enabled NO
+run tint-keeps-alpha "$(dimmed 0.6)" -showAlways YES -brightness 0.4 -enabled YES -tint red
+run intel-slice "$(dimmed 0.5)" --x86_64 -showAlways YES -brightness 0.5 -enabled YES
+if [ "$docked" = 1 ]; then
+  run docked-on-duty "$(dimmed 0.5)" -showAlways NO -brightness 0.5 -enabled YES
+else
+  echo "skip: docked-on-duty (the built-in screen is on; close the lid on an external screen to run it)"
+fi
+
+echo "drive: $passed passed, $failed failed; evidence in .build/drive/"
+[ $failed = 0 ]

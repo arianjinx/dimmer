@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Every check Dimmer has, in one run, with each step's time: the gate (tests and release build),
+# the property-test mutants, the TLA+ model and its mutants, the package, and the driver.
+# Usage: scripts/check-all. Needs the screen awake for the driver; about 1 to 2 minutes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+start=$SECONDS
+step() {
+  local t=$SECONDS
+  printf '== %s\n' "$1"
+  "${@:2}"
+  printf '   %s: %ds\n' "$1" $((SECONDS - t))
+}
+step gate scripts/verify.sh
+step mutants scripts/mutants
+step formal scripts/formal
+step package scripts/bundle.sh
+step drive scripts/drive
+echo "check-all: green in $((SECONDS - start))s"
