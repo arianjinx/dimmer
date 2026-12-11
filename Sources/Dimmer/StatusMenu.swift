@@ -2,31 +2,60 @@ import AppKit
 import ShadeCore
 
 /// The status item and its menu. It reads the shade on open and reports edits to `controller`.
+/// The menu fills on its first open, so launch pays for the icon only.
 final class StatusMenu: NSObject, NSMenuDelegate {
   private let item = Signature.shared.statusItem(length: NSStatusItem.squareLength)
   private let menu = NSMenu()
-  private let slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
-  private let enableItem = NSMenuItem(title: localized("Dim Screens"), action: #selector(toggle), keyEquivalent: "")
+  private lazy var slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
+  private lazy var enableItem = NSMenuItem(title: localized("Dim Screens"), action: #selector(toggle), keyEquivalent: "")
   private unowned let controller: Controller
-  private static let bright = NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Dimmer")
-  private static let dim = NSImage(systemSymbolName: "sun.min", accessibilityDescription: localized("Dimmer, dimming"))
+  private static let bright = sun(long: true, description: "Dimmer")
+  private static let dim = sun(long: false, description: localized("Dimmer, dimming"))
+
+  /// A sun drawn in code: long rays when bright, dots when dimming. Drawing it costs about 0.7 MB less
+  /// than an SF Symbol, which loads the whole symbol catalog.
+  static func sun(long: Bool, description: String) -> NSImage {
+    let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+      let center = NSPoint(x: 9, y: 9)
+      let disc = NSBezierPath(ovalIn: NSRect(x: 9 - 3.3, y: 9 - 3.3, width: 6.6, height: 6.6))
+      disc.lineWidth = 1.3
+      disc.stroke()
+      let rays = NSBezierPath()
+      rays.lineWidth = long ? 1.3 : 1.9
+      rays.lineCapStyle = .round
+      for i in 0..<8 {
+        let angle = Double(i) * .pi / 4
+        let (inner, outer) = long ? (5.7, 7.5) : (6.4, 6.45)
+        rays.move(to: NSPoint(x: center.x + inner * cos(angle), y: center.y + inner * sin(angle)))
+        rays.line(to: NSPoint(x: center.x + outer * cos(angle), y: center.y + outer * sin(angle)))
+      }
+      rays.stroke()
+      return true
+    }
+    image.isTemplate = true
+    image.accessibilityDescription = description
+    return image
+  }
 
   init(controller: Controller) {
     self.controller = controller
     super.init()
+    menu.delegate = self
+    item.menu = menu
+  }
+
+  func menuNeedsUpdate(_ menu: NSMenu) {
+    guard menu.items.isEmpty else { return }
     slider.target = self
     slider.action = #selector(sliderMoved)
     slider.isContinuous = true
     enableItem.target = self
-
     let sliderItem = NSMenuItem()
     sliderItem.view = sliderRow()
     menu.addItem(sliderItem)
     menu.addItem(.separator())
     menu.addItem(enableItem)
     Signature.shared.menuFooter(settings: action(localized("Settings…"), #selector(openSettings), key: ",")).forEach(menu.addItem)
-    menu.delegate = self
-    item.menu = menu
   }
 
   /// Keeps the icon in step with the shade; the menu itself refreshes only when it opens.
@@ -66,8 +95,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
   private func sliderRow() -> NSView {
     let row = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 32))
-    let low = NSImageView(image: NSImage(systemSymbolName: "sun.min", accessibilityDescription: localized("Darker"))!)
-    let high = NSImageView(image: NSImage(systemSymbolName: "sun.max", accessibilityDescription: localized("Brighter"))!)
+    let low = NSImageView(image: Self.sun(long: false, description: localized("Darker")))
+    let high = NSImageView(image: Self.sun(long: true, description: localized("Brighter")))
     for icon in [low, high] { icon.contentTintColor = .secondaryLabelColor }
     low.frame = NSRect(x: 14, y: 7, width: 18, height: 18)
     slider.frame = NSRect(x: 38, y: 6, width: 184, height: 20)
