@@ -61,6 +61,25 @@ public func isDocked(builtIn: [Bool]) -> Bool? {
   builtIn.isEmpty ? nil : !builtIn.contains(true)
 }
 
+/// When Dimmer is on duty and what it may show. Each AppKit callback changes this value once,
+/// and the controller makes the menubar, the shortcuts and the overlays match it.
+public struct Duty: Equatable, Sendable {
+  public let showAlways: Bool
+  public private(set) var docked: Bool?
+  /// The settings window is recording a shortcut, so the global shortcuts must not swallow the keys.
+  public var recording = false
+
+  public init(showAlways: Bool) { self.showAlways = showAlways }
+
+  public mutating func screensChanged(builtIn: [Bool]) {
+    if let now = isDocked(builtIn: builtIn) { docked = now }
+  }
+
+  public var onDuty: Bool { showAlways || docked == true }
+  public var hotkeysLive: Bool { onDuty && !recording }
+  public func overlayAlpha(_ shade: Shade) -> Double { onDuty ? shade.dimAlpha : 0 }
+}
+
 /// A global shortcut: a virtual key code and Carbon modifier flags, with the label shown when it was recorded.
 public struct Hotkey: Codable, Hashable, Sendable {
   public let keyCode: UInt32

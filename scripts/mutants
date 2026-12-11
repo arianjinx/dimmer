@@ -14,6 +14,9 @@ mutants=(
   "steps move one way	(position + epsilon).rounded(.down) + 1	(position + epsilon).rounded(.down) - 1"
   "steps reach the ends	let n = Double(max(steps, 1))	let n = Double(max(steps, 1)) + 1"
   "keys turn the shade on	      isEnabled = true	      break"
+  "on duty only while docked	showAlways || docked == true	showAlways || docked != false"
+  "recording silences shortcuts	onDuty && !recording	onDuty"
+  "lid state survives an empty screen list	if let now = isDocked(builtIn: builtIn) { docked = now }	docked = isDocked(builtIn: builtIn)"
 )
 
 caught=0
@@ -25,7 +28,7 @@ import os, sys
 p = sys.argv[1]; s = open(p).read(); f = os.environ["MUT_FROM"]
 assert s.count(f) == 1, "mutant anchor not found once: " + f
 open(p, "w").write(s.replace(f, os.environ["MUT_TO"]))' "$model"
-  out=$(swift test --filter Properties 2>&1 || true)
+  out=$(swift test --filter "Properties|DutyProperties" 2>&1 || true)
   if grep -qF "✘ Test \"$rule\"" <<<"$out"; then
     caught=$((caught + 1)); echo "caught: $rule"
   else

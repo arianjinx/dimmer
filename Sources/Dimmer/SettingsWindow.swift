@@ -71,7 +71,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   @objc private func record(_ sender: NSButton) {
     stopRecording()
     let action = Action.allCases[sender.tag]
-    controller.hotkeys.unregisterAll()
+    controller.setRecording(true)
     sender.title = "Type shortcut…"
     let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
       if event.keyCode == 53 {  // Escape
@@ -91,7 +91,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     guard let recording else { return }
     NSEvent.removeMonitor(recording.monitor)
     self.recording = nil
-    controller.registerHotkeys()
+    controller.setRecording(false)
     refreshLabels()
   }
 

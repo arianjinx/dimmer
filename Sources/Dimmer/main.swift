@@ -7,10 +7,10 @@ import ShadeCore
 final class Controller {
   private(set) var shade = Store.loadShade()
   private let overlays = Overlays()
-  private(set) lazy var hotkeys = Hotkeys { [unowned self] in perform($0) }
+  private lazy var hotkeys = Hotkeys { [unowned self] in perform($0) }
   private var menu: StatusMenu?
   private lazy var settings = SettingsWindow(controller: self)
-  private var docked: Bool?
+  private var duty = Duty(showAlways: Store.showAlways)
 
   func start() {
     dockChanged()
@@ -49,9 +49,14 @@ final class Controller {
     registerHotkeys()
   }
 
-  /// The shortcuts belong to other apps while Dimmer is off duty.
-  func registerHotkeys() {
-    if docked == true { hotkeys.register(Store.hotkeys()) } else { hotkeys.unregisterAll() }
+  /// The shortcuts belong to other apps while Dimmer is off duty, and to the recorder while it listens.
+  func setRecording(_ on: Bool) {
+    duty.recording = on
+    registerHotkeys()
+  }
+
+  private func registerHotkeys() {
+    if duty.hotkeysLive { hotkeys.register(Store.hotkeys()) } else { hotkeys.unregisterAll() }
   }
 
   func openSettings() { settings.show() }
@@ -59,9 +64,9 @@ final class Controller {
   func persist() { Store.save(shade) }
 
   private func dockChanged() {
-    guard let now = Store.showAlways ? true : isDocked(builtIn: Self.activeScreensBuiltIn()), now != docked else { return }
-    docked = now
-    if now {
+    duty.screensChanged(builtIn: Self.activeScreensBuiltIn())
+    guard duty.onDuty != (menu != nil) else { return }
+    if duty.onDuty {
       menu = StatusMenu(controller: self)
     } else {
       menu?.remove()
@@ -72,7 +77,7 @@ final class Controller {
   }
 
   private func render() {
-    overlays.render(alpha: docked == true ? shade.dimAlpha : 0)
+    overlays.render(alpha: duty.overlayAlpha(shade))
     menu?.show(shade)
   }
 
