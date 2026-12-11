@@ -51,3 +51,8 @@
 "New" = "新建";
 "Minimize" = "最小化";
 "Cycle Windows" = "循环切换窗口";
+"Reset to Defaults…" = "恢复默认设置…";
+"Reset Dimmer to its defaults?" = "将 Dimmer 恢复为默认设置？";
+"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "亮度、颜色、级数和快捷键将恢复为默认值。“登录时打开”和菜单栏位置保持不变。";
+"Reset" = "重置";
+"Cancel" = "取消";

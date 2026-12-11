@@ -51,3 +51,8 @@
 "New" = "Neu";
 "Minimize" = "Im Dock ablegen";
 "Cycle Windows" = "Fenster durchlaufen";
+"Reset to Defaults…" = "Auf Standardwerte zurücksetzen …";
+"Reset Dimmer to its defaults?" = "Dimmer auf Standardwerte zurücksetzen?";
+"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "Helligkeit, Farbe, Stufen und Kurzbefehle erhalten wieder ihre Standardwerte. „Beim Anmelden starten“ und der Platz in der Menüleiste bleiben, wie sie sind.";
+"Reset" = "Zurücksetzen";
+"Cancel" = "Abbrechen";

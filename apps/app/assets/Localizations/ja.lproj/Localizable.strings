@@ -51,3 +51,8 @@
 "New" = "新規";
 "Minimize" = "しまう";
 "Cycle Windows" = "ウインドウを切り替える";
+"Reset to Defaults…" = "デフォルトに戻す…";
+"Reset Dimmer to its defaults?" = "Dimmerをデフォルトに戻しますか？";
+"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "明るさ、色、段階、ショートカットがデフォルトに戻ります。ログイン時に開く設定とメニューバーの位置はそのままです。";
+"Reset" = "リセット";
+"Cancel" = "キャンセル";

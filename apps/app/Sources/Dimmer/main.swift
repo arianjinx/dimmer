@@ -93,6 +93,17 @@ final class Controller {
 
   func openSettings() { settings.show() }
 
+  /// Every saved setting goes and the shade, tint and shortcuts follow at once. Duty is left alone,
+  /// so Dimmer still shows only while the lid is closed.
+  func resetToDefaults() {
+    pendingSave?.cancel()
+    ResetToDefaults.run()
+    shade = Store.loadShade()
+    overlays.tint = Store.tint
+    registerHotkeys()
+    render()
+  }
+
   func persist() { Store.save(shade) }
 
   private func dockChanged() {

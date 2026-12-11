@@ -51,3 +51,8 @@
 "New" = "Nuevo";
 "Minimize" = "Minimizar";
 "Cycle Windows" = "Recorrer ventanas";
+"Reset to Defaults…" = "Restablecer valores por omisión…";
+"Reset Dimmer to its defaults?" = "¿Restablecer Dimmer a sus valores por omisión?";
+"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "El brillo, el color, los pasos y las funciones rápidas vuelven a sus valores por omisión. «Abrir al iniciar sesión» y la posición en la barra de menús no cambian.";
+"Reset" = "Restablecer";
+"Cancel" = "Cancelar";

@@ -51,3 +51,8 @@
 "New" = "Baru";
 "Minimize" = "Minimalkan";
 "Cycle Windows" = "Telusuri Jendela";
+"Reset to Defaults…" = "Kembalikan ke Default…";
+"Reset Dimmer to its defaults?" = "Kembalikan Dimmer ke pengaturan default?";
+"Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are." = "Kecerahan, warna, langkah, dan pintasan kembali ke default. Buka saat Login dan posisi di bar menu tetap seperti sekarang.";
+"Reset" = "Atur Ulang";
+"Cancel" = "Batal";

@@ -8,6 +8,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   private var recorders: [Action: NSButton] = [:]
   private var recording: (action: Action, monitor: Any)?
   private let warning = NSTextField(wrappingLabelWithString: "")
+  private let steps = NSPopUpButton()
+  private let tint = NSPopUpButton()
 
   init(controller: Controller) {
     self.controller = controller
@@ -19,15 +21,11 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     window.isReleasedWhenClosed = false
     window.delegate = self
 
-    let steps = NSPopUpButton()
     steps.addItems(withTitles: Shade.stepChoices.map { String(format: localized("%d steps"), $0) })
-    steps.selectItem(at: Shade.stepChoices.firstIndex(of: Store.steps) ?? 1)
     steps.target = self
     steps.action = #selector(stepsChanged(_:))
 
-    let tint = NSPopUpButton()
     tint.addItems(withTitles: Tint.allCases.map(\.title))
-    tint.selectItem(at: Tint.allCases.firstIndex(of: Store.tint) ?? 0)
     tint.target = self
     tint.action = #selector(tintChanged(_:))
 
@@ -51,13 +49,15 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     warning.textColor = .systemRed
     warning.preferredMaxLayoutWidth = 360
     warning.isHidden = true
-    let content = NSStackView(views: [grid, warning, Signature.shared.creditButton()])
+    let reset = NSButton(title: localized("Reset to Defaults…"), target: self, action: #selector(confirmReset))
+    let content = NSStackView(views: [grid, warning, reset, Signature.shared.creditButton()])
     content.orientation = .vertical
     content.alignment = .leading
     content.spacing = 16
+    content.setCustomSpacing(8, after: reset)
     content.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
     window.contentView = content
-    refreshLabels()
+    refreshControls()
     window.setContentSize(content.fittingSize)
   }
 
@@ -109,6 +109,27 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     NSEvent.removeMonitor(recording.monitor)
     self.recording = nil
     controller.setRecording(false)
+    refreshLabels()
+  }
+
+  @objc private func confirmReset() {
+    stopRecording()
+    let alert = NSAlert()
+    alert.messageText = localized("Reset Dimmer to its defaults?")
+    alert.informativeText = localized("Brightness, shade color, steps and shortcuts go back to their defaults. Start at Login and the menu bar spot stay as they are.")
+    alert.addButton(withTitle: localized("Reset")).hasDestructiveAction = true
+    alert.addButton(withTitle: localized("Cancel"))
+    alert.beginSheetModal(for: window) { [unowned self] response in
+      guard response == .alertFirstButtonReturn else { return }
+      controller.resetToDefaults()
+      showWarning(nil)
+      refreshControls()
+    }
+  }
+
+  private func refreshControls() {
+    steps.selectItem(at: Shade.stepChoices.firstIndex(of: Store.steps) ?? 1)
+    tint.selectItem(at: Tint.allCases.firstIndex(of: Store.tint) ?? 0)
     refreshLabels()
   }
 
