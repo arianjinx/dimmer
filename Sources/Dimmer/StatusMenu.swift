@@ -3,7 +3,7 @@ import ShadeCore
 
 /// The status item and its menu. It reads the shade on open and reports edits to `controller`.
 final class StatusMenu: NSObject, NSMenuDelegate {
-  private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+  private let item = Signature.shared.statusItem(length: NSStatusItem.squareLength)
   private let menu = NSMenu()
   private let slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
   private let enableItem = NSMenuItem(title: "Dim Screens", action: #selector(toggle), keyEquivalent: "")
