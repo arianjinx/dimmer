@@ -73,6 +73,19 @@ ScreensBecome(next) ==
   /\ Move(active \ next, next)
   /\ UNCHANGED <<showAlways, docked, recording, registered, menu, level, enabled, dim, built, shown>>
 
+(* A sleeping display is not active, and AppKit posts no didChangeScreenParameters when one sleeps
+   or wakes. NSWorkspace posts screensDidWake on wake, and Controller.start runs the same observer
+   for it, so a wake leaves the same notification waiting. *)
+DisplaySleep ==
+  /\ active # {}
+  /\ active' = {}
+  /\ UNCHANGED <<showAlways, pending, docked, recording, registered, menu, level, enabled, dim, built, at, shown>>
+DisplayWake(next) ==
+  /\ active = {}
+  /\ next # {}
+  /\ active' = next /\ pending' = TRUE
+  /\ UNCHANGED <<showAlways, docked, recording, registered, menu, level, enabled, dim, built, at, shown>>
+
 LidOpen == Builtin \notin active /\ ScreensBecome(active \cup {Builtin})
 LidClose == Builtin \in active /\ ScreensBecome(active \ {Builtin})
 Plug(e) == e \notin active /\ ScreensBecome(active \cup {e})
@@ -130,6 +143,8 @@ SetRecording(on) ==
 Next ==
   \/ LidOpen \/ LidClose
   \/ \E e \in Externals : Plug(e) \/ Unplug(e)
+  \/ DisplaySleep
+  \/ \E next \in SUBSET Screens : DisplayWake(next)
   \/ Notify
   \/ \E action \in {"toggle", "brighter", "dimmer"} : Hotkey(action)
   \/ \E l \in Levels : SetLevel(l)

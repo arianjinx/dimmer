@@ -16,4 +16,5 @@ Close the laptop's lid with an external screen attached.
 
 ## Gotchas
 
+- A display that wakes from sleep brings Dimmer on duty through `screensDidWakeNotification`. A script cannot sleep the display without locking the screen, so the `duty-model` skill covers it, and a person checks it.
 - The lid cannot be opened or closed from a script. The `duty-model` skill checks every order of lid, screen and recording changes in TLA+.

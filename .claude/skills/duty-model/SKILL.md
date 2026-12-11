@@ -10,11 +10,11 @@ Dimmer must dim only while the lid is closed on an external screen, and it must 
 ## Run it
 
 ```sh
-scripts/formal              # the model, then 6 broken copies that must each fail; about 7 s
+scripts/formal              # the model, then 7 broken copies that must each fail; about 7 s
 scripts/formal --no-mutants # the model only; about 1 s
 ```
 
-It needs Java 11 or later. It downloads tla2tools v1.7.4 to `~/.cache/tlaplus/v1.7.4/` on first use and checks its SHA-256. A pass prints `formal: ... 11120 distinct states found` and `formal mutants: 6/6 caught`. `scripts/check-all` runs it with every other check.
+It needs Java 11 or later. It downloads tla2tools v1.7.4 to `~/.cache/tlaplus/v1.7.4/` on first use and checks its SHA-256. A pass prints `formal: ... 46712 distinct states found` and `formal mutants: 7/7 caught`. `scripts/check-all` runs it with every other check.
 
 ## What it promises
 
@@ -39,7 +39,8 @@ Each action is one main-thread callback. AppKit runs a callback to its end befor
 |---|---|
 | `Init` | `Controller.start`'s first `dockChanged`, which runs before `app.run` |
 | `LidOpen`, `LidClose`, `Plug`, `Unplug` | the window server changing the active screens; windows on a removed screen move to one that is left (`Move`) |
-| `Notify` | the `didChangeScreenParametersNotification` observer in `Controller.start`: `dockChanged()`, then `overlays.screensChanged()` |
+| `DisplaySleep`, `DisplayWake` | every display sleeping, which leaves no active screen and posts nothing, and waking, which posts `NSWorkspace.screensDidWakeNotification` but no screen-parameters change |
+| `Notify` | the `didChangeScreenParametersNotification` and `screensDidWakeNotification` observers in `Controller.start`: `dockChanged()`, then `overlays.screensChanged()` |
 | `Hotkey` | `hotkeyPressed` in `Hotkeys.swift`, then `Controller.perform` |
 | `SetLevel` | the menu slider and the scroll monitor: `Controller.setBrightness` |
 | `MenuToggle` | the Dim Screens item: `Controller.perform(.toggle)` |

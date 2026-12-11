@@ -14,13 +14,18 @@ final class Controller {
 
   func start() {
     dockChanged()
-    NotificationCenter.default.addObserver(
-      forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
-    ) { [unowned self] _ in
-      MainActor.assumeIsolated {
-        // Undock first, so a lid opening never shows the shade on the laptop screen for a frame.
-        dockChanged()
-        overlays.screensChanged()
+    // A sleeping display is not active, and waking it posts no screen-parameters change.
+    let screenChanges = [
+      (NotificationCenter.default, NSApplication.didChangeScreenParametersNotification),
+      (NSWorkspace.shared.notificationCenter, NSWorkspace.screensDidWakeNotification),
+    ]
+    for (center, name) in screenChanges {
+      center.addObserver(forName: name, object: nil, queue: .main) { [unowned self] _ in
+        MainActor.assumeIsolated {
+          // Undock first, so a lid opening never shows the shade on the laptop screen for a frame.
+          dockChanged()
+          overlays.screensChanged()
+        }
       }
     }
     NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [unowned self] event in

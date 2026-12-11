@@ -33,6 +33,7 @@ mutants=(
   "LaptopNeverShaded	THEN ShadeAlpha(onDuty, level, enabled)	THEN ShadeAlpha(TRUE, level, enabled)	render ignores duty"
   "EveryScreenShaded	IF a THEN built' = active /\\ at' = [s \\in active |-> s] /\\ shown' = active	IF a THEN built' = built /\\ at' = at /\\ shown' = built	the observer skips overlays.screensChanged"
   "NoShadeWhenUndimmed	IF ~a THEN shown' = {}	IF ~a THEN shown' = shown	render at alpha 0 leaves windows ordered in"
+  "KnowsTheLid	active' = next /\\ pending' = TRUE	active' = next /\\ pending' = pending	Controller.start does not observe screensDidWake"
 )
 caught=0
 for m in "${mutants[@]}"; do
