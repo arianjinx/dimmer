@@ -1,0 +1,83 @@
+import AppKit
+import Carbon.HIToolbox
+import ShadeCore
+
+/// System-wide shortcuts through Carbon's RegisterEventHotKey: no Accessibility permission and no event tap.
+final class Hotkeys {
+  private var refs: [EventHotKeyRef] = []
+  private let onAction: (Action) -> Void
+
+  init(onAction: @escaping (Action) -> Void) {
+    self.onAction = onAction
+    let spec = [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))]
+    InstallEventHandler(GetApplicationEventTarget(), hotkeyPressed, 1, spec, Unmanaged.passUnretained(self).toOpaque(), nil)
+  }
+
+  func register(_ keys: [Action: Hotkey]) {
+    unregisterAll()
+    for (index, action) in Action.allCases.enumerated() {
+      guard let key = keys[action] else { continue }
+      var ref: EventHotKeyRef?
+      let id = EventHotKeyID(signature: OSType(0x5244_5550), id: UInt32(index))  // "RDUP"
+      if RegisterEventHotKey(key.keyCode, key.modifiers, id, GetApplicationEventTarget(), 0, &ref) == noErr, let ref {
+        refs.append(ref)
+      }
+    }
+  }
+
+  func unregisterAll() {
+    for ref in refs { UnregisterEventHotKey(ref) }
+    refs = []
+  }
+
+  fileprivate func fire(_ index: Int) {
+    guard Action.allCases.indices.contains(index) else { return }
+    onAction(Action.allCases[index])
+  }
+}
+
+private nonisolated func hotkeyPressed(_: EventHandlerCallRef?, event: EventRef?, context: UnsafeMutableRawPointer?) -> OSStatus {
+  guard let event, let context else { return OSStatus(eventNotHandledErr) }
+  var id = EventHotKeyID()
+  let status = GetEventParameter(
+    event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+    MemoryLayout<EventHotKeyID>.size, nil, &id)
+  guard status == noErr else { return status }
+  let index = Int(id.id)
+  let address = UInt(bitPattern: context)
+  // Carbon delivers hotkey events on the main run loop.
+  MainActor.assumeIsolated {
+    Unmanaged<Hotkeys>.fromOpaque(UnsafeRawPointer(bitPattern: address)!).takeUnretainedValue().fire(index)
+  }
+  return noErr
+}
+
+extension Hotkey {
+  /// Builds a shortcut from a key press, or nil when it has no ⌘, ⌥ or ⌃: a bare key would steal typing.
+  init?(event: NSEvent) {
+    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+    guard !flags.isDisjoint(with: [.command, .option, .control]) else { return nil }
+    var carbon: UInt32 = 0
+    var symbols = ""
+    if flags.contains(.control) { carbon |= UInt32(controlKey); symbols += "⌃" }
+    if flags.contains(.option) { carbon |= UInt32(optionKey); symbols += "⌥" }
+    if flags.contains(.shift) { carbon |= UInt32(shiftKey); symbols += "⇧" }
+    if flags.contains(.command) { carbon |= UInt32(cmdKey); symbols += "⌘" }
+    let key = Self.keyNames[Int(event.keyCode)] ?? (event.charactersIgnoringModifiers ?? "?").uppercased()
+    self.init(keyCode: UInt32(event.keyCode), modifiers: carbon, label: symbols + key)
+  }
+
+  static let defaults: [Action: Hotkey] = [
+    .toggle: Hotkey(keyCode: UInt32(kVK_ANSI_D), modifiers: UInt32(controlKey | optionKey | cmdKey), label: "⌃⌥⌘D"),
+    .brighter: Hotkey(keyCode: UInt32(kVK_UpArrow), modifiers: UInt32(controlKey | optionKey | cmdKey), label: "⌃⌥⌘↑"),
+    .dimmer: Hotkey(keyCode: UInt32(kVK_DownArrow), modifiers: UInt32(controlKey | optionKey | cmdKey), label: "⌃⌥⌘↓"),
+  ]
+
+  private static let keyNames: [Int: String] = [
+    kVK_UpArrow: "↑", kVK_DownArrow: "↓", kVK_LeftArrow: "←", kVK_RightArrow: "→",
+    kVK_Space: "Space", kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫", kVK_ForwardDelete: "⌦",
+    kVK_Home: "↖", kVK_End: "↘", kVK_PageUp: "⇞", kVK_PageDown: "⇟",
+    kVK_F1: "F1", kVK_F2: "F2", kVK_F3: "F3", kVK_F4: "F4", kVK_F5: "F5", kVK_F6: "F6",
+    kVK_F7: "F7", kVK_F8: "F8", kVK_F9: "F9", kVK_F10: "F10", kVK_F11: "F11", kVK_F12: "F12",
+  ]
+}

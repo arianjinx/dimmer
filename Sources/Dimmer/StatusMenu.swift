@@ -1,0 +1,79 @@
+import AppKit
+import ShadeCore
+
+/// The status item and its menu. It reads the shade on open and reports edits to `controller`.
+final class StatusMenu: NSObject, NSMenuDelegate {
+  private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+  private let menu = NSMenu()
+  private let slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
+  private let enableItem = NSMenuItem(title: "Enable Shade", action: #selector(toggle), keyEquivalent: "")
+  private unowned let controller: Controller
+  private static let bright = NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Dimmer")
+  private static let dim = NSImage(systemSymbolName: "sun.min", accessibilityDescription: "Dimmer, dimming")
+
+  init(controller: Controller) {
+    self.controller = controller
+    super.init()
+    slider.target = self
+    slider.action = #selector(sliderMoved)
+    slider.isContinuous = true
+    enableItem.target = self
+
+    let sliderItem = NSMenuItem()
+    sliderItem.view = sliderRow()
+    menu.addItem(sliderItem)
+    menu.addItem(.separator())
+    menu.addItem(enableItem)
+    menu.addItem(.separator())
+    menu.addItem(action("About", #selector(about)))
+    let settings = action("Settings…", #selector(openSettings), key: ",")
+    settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
+    menu.addItem(settings)
+    menu.addItem(.separator())
+    menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    menu.delegate = self
+    item.menu = menu
+  }
+
+  /// Keeps the icon in step with the shade; the menu itself refreshes only when it opens.
+  func show(_ shade: Shade) {
+    item.button?.image = shade.needsOverlay ? Self.dim : Self.bright
+  }
+
+  /// Scrolling over the icon changes brightness without opening the menu.
+  func isStatusButton(_ window: NSWindow?) -> Bool { window != nil && window === item.button?.window }
+
+  func menuWillOpen(_ menu: NSMenu) {
+    slider.doubleValue = controller.shade.brightness
+    enableItem.state = controller.shade.isEnabled ? .on : .off
+  }
+
+  func menuDidClose(_ menu: NSMenu) { controller.persist() }
+
+  @objc private func sliderMoved() { controller.setBrightness(slider.doubleValue, persist: false) }
+  @objc private func toggle() { controller.perform(.toggle) }
+  @objc private func openSettings() { controller.openSettings() }
+
+  @objc private func about() {
+    NSApp.activate()
+    NSApp.orderFrontStandardAboutPanel(nil)
+  }
+
+  private func action(_ title: String, _ selector: Selector, key: String = "") -> NSMenuItem {
+    let item = NSMenuItem(title: title, action: selector, keyEquivalent: key)
+    item.target = self
+    return item
+  }
+
+  private func sliderRow() -> NSView {
+    let row = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 32))
+    let low = NSImageView(image: NSImage(systemSymbolName: "sun.min", accessibilityDescription: "Dimmer")!)
+    let high = NSImageView(image: NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Brighter")!)
+    for icon in [low, high] { icon.contentTintColor = .secondaryLabelColor }
+    low.frame = NSRect(x: 14, y: 7, width: 18, height: 18)
+    slider.frame = NSRect(x: 38, y: 6, width: 184, height: 20)
+    high.frame = NSRect(x: 228, y: 7, width: 18, height: 18)
+    for view in [low, slider, high] { row.addSubview(view) }
+    return row
+  }
+}

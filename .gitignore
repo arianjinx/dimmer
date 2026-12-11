@@ -1,0 +1,6 @@
+.build
+.swiftpm
+dist
+/decisions.tsv
+/todo.md
+/.audit/
