@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Breaks the model on purpose, once per rule, and checks that the rule's property test catches it.
+# A property test never seen failing proves nothing. Restores the sources on exit.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+model=Sources/ShadeCore/Shade.swift
+backup=$(mktemp)
+cp "$model" "$backup"
+trap 'cp "$backup" "$model"; rm -f "$backup"' EXIT
+
+mutants=(
+  "brightness stays in range	public static let range: ClosedRange<Double> = 0.1...1	public static let range: ClosedRange<Double> = 0.05...1"
+  "alpha follows brightness	isEnabled ? 1 - brightness : 0	1 - brightness"
+  "steps move one way	(position + epsilon).rounded(.down) + 1	(position + epsilon).rounded(.down) - 1"
+  "steps reach the ends	let n = Double(max(steps, 1))	let n = Double(max(steps, 1)) + 1"
+  "keys turn the shade on	      isEnabled = true	      break"
+)
+
+caught=0
+for m in "${mutants[@]}"; do
+  IFS=$'\t' read -r rule from to <<<"$m"
+  cp "$backup" "$model"
+  MUT_FROM=$from MUT_TO=$to python3 -c '
+import os, sys
+p = sys.argv[1]; s = open(p).read(); f = os.environ["MUT_FROM"]
+assert s.count(f) == 1, "mutant anchor not found once: " + f
+open(p, "w").write(s.replace(f, os.environ["MUT_TO"]))' "$model"
+  out=$(swift test --filter Properties 2>&1 || true)
+  if grep -qF "✘ Test \"$rule\"" <<<"$out"; then
+    caught=$((caught + 1)); echo "caught: $rule"
+  else
+    echo "MISSED: $rule" >&2
+  fi
+done
+cp "$backup" "$model"
+echo "mutants: $caught/${#mutants[@]} caught"
+[ "$caught" = "${#mutants[@]}" ]
