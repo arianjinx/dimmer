@@ -1,9 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+trap 'echo "verify: RED. The failing check is printed above. Fix the code, never the check." >&2' ERR
 
-swift test 2>&1 | tail -1
-swift build -c release --arch arm64 >/dev/null
+# The orb half runs on any machine. The app half needs a Mac: VERIFY_SKIP_APP=1 skips it on Linux.
+failures=0
+fail() { printf 'verify: %s\n' "$1" >&2; failures=$((failures + 1)); }
+
+# Every shell script parses.
+while IFS= read -r f; do
+  case $(head -1 "$f") in '#!'*sh*) bash -n "$f" || fail "$f does not parse" ;; esac
+done < <(git ls-files .agents .githooks scripts)
+
+# Dependencies: none. A third-party package needs a dependency audit rung in scripts/score first.
+if grep -q '\.package(' Package.swift; then
+  fail "Package.swift adds a third-party package; add an audit rung to scripts/score before it lands"
+fi
+
+if [ "${VERIFY_SKIP_APP:-}" = 1 ]; then
+  echo "verify: app not built (needs Mac)"
+else
+  swift test 2>&1 | tail -1 || fail "swift test failed"
+  swift build -c release --arch arm64 >/dev/null || fail "the arm64 release build failed"
+fi
+
+if [ "$failures" -gt 0 ]; then
+  echo "verify: $failures check(s) failed" >&2
+  false
+fi
 
 # Privacy: no tracked file names this computer or its home folder.
 privacy=(-e "$HOME/")
