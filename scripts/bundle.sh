@@ -12,7 +12,8 @@ swift build -c release --arch arm64 >/dev/null
 bin=$(swift build -c release --arch arm64 --show-bin-path)/Dimmer
 
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp assets/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 cp "$bin" "$app/Contents/MacOS/$name"
 strip -x "$app/Contents/MacOS/$name"
 
@@ -24,6 +25,7 @@ cat >"$app/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>$name</string>
   <key>CFBundleDisplayName</key><string>$name</string>
   <key>CFBundleIdentifier</key><string>me.arianpradana.dimmer</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleExecutable</key><string>$name</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
