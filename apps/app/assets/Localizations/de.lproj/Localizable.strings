@@ -57,3 +57,4 @@
 "Clear the %@ shortcut" = "Kurzbefehl für „%@“ löschen";
 "Use ⌘, ⌥ or ⌃ in the shortcut." = "Verwende ⌘, ⌥ oder ⌃ im Kurzbefehl.";
 "Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change." = "Helligkeit, Farbe, Stufen und Kurzbefehle werden auf ihre Standardwerte zurückgesetzt. „Start at Login“ und der Platz in der Menüleiste bleiben unverändert.";
+"Brightness" = "Helligkeit";

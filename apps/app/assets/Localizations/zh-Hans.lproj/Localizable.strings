@@ -57,3 +57,4 @@
 "Clear the %@ shortcut" = "清除“%@”的快捷键";
 "Use ⌘, ⌥ or ⌃ in the shortcut." = "快捷键需包含 ⌘、⌥ 或 ⌃。";
 "Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change." = "亮度、颜色、级数和快捷键将恢复为默认值。“Start at Login”和菜单栏位置保持不变。";
+"Brightness" = "亮度";

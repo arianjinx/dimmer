@@ -57,3 +57,4 @@
 "Clear the %@ shortcut" = "Hapus pintasan %@";
 "Use ⌘, ⌥ or ⌃ in the shortcut." = "Gunakan ⌘, ⌥, atau ⌃ dalam pintasan.";
 "Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change." = "Kecerahan, warna, tingkat, dan pintasan kembali ke default. Start at Login dan posisi ikon di bar menu tidak berubah.";
+"Brightness" = "Kecerahan";

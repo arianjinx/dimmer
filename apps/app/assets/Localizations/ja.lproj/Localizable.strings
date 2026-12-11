@@ -57,3 +57,4 @@
 "Clear the %@ shortcut" = "「%@」のショートカットを消去";
 "Use ⌘, ⌥ or ⌃ in the shortcut." = "ショートカットには⌘、⌥、⌃のいずれかを使ってください。";
 "Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change." = "明るさ、色、段階、ショートカットがデフォルトに戻ります。「Start at Login」とメニューバーの位置は変わりません。";
+"Brightness" = "明るさ";

@@ -12,7 +12,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   private static let bright = sun(long: true, description: "Dimmer")
   private static let dim = sun(long: false, description: localized("Dimmer, dimming"))
 
-  /// A sun drawn in code: long rays when bright, dots when dimming. Drawing it costs about 0.7 MB less
+  /// A sun drawn in code: long rays when bright; dots and a half-filled disc when dimming, so the two read
+  /// apart at a glance. Drawing it costs about 0.7 MB less
   /// than an SF Symbol, which loads the whole symbol catalog.
   static func sun(long: Bool, description: String) -> NSImage {
     let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
@@ -20,6 +21,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
       let disc = NSBezierPath(ovalIn: NSRect(x: 9 - 3.3, y: 9 - 3.3, width: 6.6, height: 6.6))
       disc.lineWidth = 1.3
       disc.stroke()
+      if !long {
+        NSGraphicsContext.saveGraphicsState()
+        NSBezierPath(rect: NSRect(x: 0, y: 0, width: 18, height: 9)).addClip()
+        disc.fill()
+        NSGraphicsContext.restoreGraphicsState()
+      }
       let rays = NSBezierPath()
       rays.lineWidth = long ? 1.3 : 1.9
       rays.lineCapStyle = .round
@@ -49,6 +56,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     slider.target = self
     slider.action = #selector(sliderMoved)
     slider.isContinuous = true
+    slider.setAccessibilityLabel(localized("Brightness"))
     enableItem.target = self
     let sliderItem = NSMenuItem()
     sliderItem.view = sliderRow()
@@ -61,6 +69,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   /// Keeps the icon in step with the shade; the menu itself refreshes only when it opens.
   func show(_ shade: Shade) {
     item.button?.image = shade.needsOverlay ? Self.dim : Self.bright
+    item.button?.setAccessibilityValue(Self.percent(shade.brightness))
+  }
+
+  private static func percent(_ value: Double) -> String {
+    NumberFormatter.localizedString(from: value as NSNumber, number: .percent)
   }
 
   /// Takes the icon off the menubar. macOS forgets a removed item's spot, so this writes it back, and the
@@ -78,12 +91,22 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   func menuWillOpen(_ menu: NSMenu) {
     Signature.shared.refresh()
     slider.doubleValue = controller.shade.brightness
+    describeSlider()
     enableItem.state = controller.shade.isEnabled ? .on : .off
   }
 
   func menuDidClose(_ menu: NSMenu) { controller.persist() }
 
-  @objc private func sliderMoved() { controller.setBrightness(slider.doubleValue, persist: false) }
+  @objc private func sliderMoved() {
+    controller.setBrightness(slider.doubleValue, persist: false)
+    describeSlider()
+  }
+
+  private func describeSlider() {
+    let text = Self.percent(slider.doubleValue)
+    slider.setAccessibilityValueDescription(text)
+    slider.toolTip = text
+  }
   @objc private func toggle() { controller.perform(.toggle) }
   @objc private func openSettings() { controller.openSettings() }
 
@@ -97,10 +120,16 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     let row = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 32))
     let low = NSImageView(image: Self.sun(long: false, description: localized("Darker")))
     let high = NSImageView(image: Self.sun(long: true, description: localized("Brighter")))
-    for icon in [low, high] { icon.contentTintColor = .secondaryLabelColor }
+    for icon in [low, high] {
+      icon.contentTintColor = .secondaryLabelColor
+      icon.setAccessibilityElement(false)
+    }
     low.frame = NSRect(x: 14, y: 7, width: 18, height: 18)
     slider.frame = NSRect(x: 38, y: 6, width: 184, height: 20)
     high.frame = NSRect(x: 228, y: 7, width: 18, height: 18)
+    row.autoresizingMask = .width
+    slider.autoresizingMask = .width
+    high.autoresizingMask = .minXMargin
     for view in [low, slider, high] { row.addSubview(view) }
     return row
   }
