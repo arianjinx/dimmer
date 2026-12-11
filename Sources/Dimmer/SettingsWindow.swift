@@ -7,6 +7,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   private unowned let controller: Controller
   private var recorders: [Action: NSButton] = [:]
   private var recording: (action: Action, monitor: Any)?
+  private let warning = NSTextField(wrappingLabelWithString: "")
 
   init(controller: Controller) {
     self.controller = controller
@@ -41,7 +42,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     grid.column(at: 0).xPlacement = .trailing
     grid.rowSpacing = 12
     grid.columnSpacing = 12
-    let content = NSStackView(views: [grid, Signature.shared.creditButton()])
+    warning.textColor = .systemRed
+    warning.preferredMaxLayoutWidth = 360
+    warning.isHidden = true
+    let content = NSStackView(views: [grid, warning, Signature.shared.creditButton()])
     content.orientation = .vertical
     content.alignment = .leading
     content.spacing = 16
@@ -72,13 +76,18 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     stopRecording()
     let action = Action.allCases[sender.tag]
     controller.setRecording(true)
+    showWarning(nil)
     sender.title = "Type shortcut…"
     let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
       if event.keyCode == 53 {  // Escape
         stopRecording()
       } else if let key = Hotkey(event: event) {
-        controller.setHotkey(key, for: action)
-        stopRecording()
+        if let held = controller.record(key, for: action) {
+          showWarning(held.message)
+          NSSound.beep()
+        } else {
+          stopRecording()
+        }
       } else {
         NSSound.beep()
       }
@@ -98,6 +107,12 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
   private func refreshLabels() {
     let keys = Store.hotkeys()
     for (action, button) in recorders { button.title = keys[action]?.label ?? "Record shortcut" }
+  }
+
+  private func showWarning(_ text: String?) {
+    warning.stringValue = text ?? ""
+    warning.isHidden = text == nil
+    window.setContentSize(window.contentView?.fittingSize ?? window.frame.size)
   }
 
   private func label(_ text: String) -> NSTextField { NSTextField(labelWithString: text) }

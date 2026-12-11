@@ -13,16 +13,37 @@ final class Hotkeys {
     InstallEventHandler(GetApplicationEventTarget(), hotkeyPressed, 1, spec, Unmanaged.passUnretained(self).toOpaque(), nil)
   }
 
-  func register(_ keys: [Action: Hotkey]) {
+  /// Registers each shortcut exclusively, so macOS refuses one another app already holds that way.
+  /// Returns the actions whose shortcut macOS refused.
+  @discardableResult
+  func register(_ keys: [Action: Hotkey]) -> Set<Action> {
     unregisterAll()
+    var refused: Set<Action> = []
     for (index, action) in Action.allCases.enumerated() {
       guard let key = keys[action] else { continue }
       var ref: EventHotKeyRef?
-      let id = EventHotKeyID(signature: OSType(0x5244_5550), id: UInt32(index))  // "RDUP"
-      if RegisterEventHotKey(key.keyCode, key.modifiers, id, GetApplicationEventTarget(), 0, &ref) == noErr, let ref {
+      let id = EventHotKeyID(signature: OSType(0x5244_5550), id: UInt32(index))
+      let options = OptionBits(kEventHotKeyExclusive)
+      if RegisterEventHotKey(key.keyCode, key.modifiers, id, GetApplicationEventTarget(), options, &ref) == noErr, let ref {
         refs.append(ref)
+      } else {
+        refused.insert(action)
       }
     }
+    return refused
+  }
+
+  /// The enabled shortcuts macOS itself uses. Those that need the fn key never match a recorded one.
+  static func systemShortcuts() -> Set<KeyCombo> {
+    var array: Unmanaged<CFArray>?
+    guard CopySymbolicHotKeys(&array) == noErr, let list = array?.takeRetainedValue() as? [[String: Any]] else { return [] }
+    let fn = 0x20000
+    return Set(list.compactMap { entry -> KeyCombo? in
+      guard (entry[kHISymbolicHotKeyEnabled] as? Bool) == true, let code = entry[kHISymbolicHotKeyCode] as? Int,
+        let modifiers = entry[kHISymbolicHotKeyModifiers] as? Int, modifiers & fn == 0, code < 0xFFFF
+      else { return nil }
+      return KeyCombo(keyCode: UInt32(code), modifiers: UInt32(modifiers))
+    })
   }
 
   func unregisterAll() {

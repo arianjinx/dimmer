@@ -44,9 +44,27 @@ final class Controller {
     scheduleSave()
   }
 
+  /// Shortcuts macOS refused at the last registration because another app holds them.
+  private(set) var refused: Set<Action> = []
+
   func setHotkey(_ key: Hotkey?, for action: Action) {
     Store.setHotkey(key, for: action)
     registerHotkeys()
+  }
+
+  /// Saves `key` unless something already holds it, and says what does.
+  func record(_ key: Hotkey, for action: Action) -> Conflict? {
+    let current = Store.hotkeys()
+    if let held = conflict(key, for: action, current: current, system: Hotkeys.systemShortcuts()) { return held }
+    Store.setHotkey(key, for: action)
+    guard duty.onDuty else { return nil }
+    if hotkeys.register(Store.hotkeys()).contains(action) {
+      Store.setHotkey(current[action], for: action)
+      registerHotkeys()
+      return .otherApp
+    }
+    registerHotkeys()
+    return nil
   }
 
   /// The shortcuts belong to other apps while Dimmer is off duty, and to the recorder while it listens.
@@ -56,7 +74,11 @@ final class Controller {
   }
 
   private func registerHotkeys() {
-    if duty.hotkeysLive { hotkeys.register(Store.hotkeys()) } else { hotkeys.unregisterAll() }
+    if duty.hotkeysLive {
+      refused = hotkeys.register(Store.hotkeys())
+    } else {
+      hotkeys.unregisterAll()
+    }
   }
 
   func openSettings() { settings.show() }
