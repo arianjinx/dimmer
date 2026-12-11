@@ -8,4 +8,4 @@ Intended differences from a rule in GOAL.md, with the reason.
 
 ## The minimum is macOS 13, not 11
 
-`Signature.swift` calls `SMAppService` for Start at Login, which needs macOS 13. That file must stay the same in every app, so Dimmer cannot go below macOS 13 until the shared standard changes. Its other macOS 14 call, `NSApp.activate()`, resolves to the shadow in `Sources/Dimmer/Compatibility.swift`, which sends the same message on macOS 14 and later.
+`Signature.swift` calls `SMAppService` for Start at Login, which needs macOS 13. That file must stay the same in every app, so Dimmer cannot go below macOS 13 until the shared standard changes. Its other macOS 14 call, `NSApp.activate()`, resolves to the shadow in `apps/app/Sources/Dimmer/Compatibility.swift`, which sends the same message on macOS 14 and later.

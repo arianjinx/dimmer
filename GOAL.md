@@ -6,7 +6,7 @@ Dimmer climbs a ladder with pstack's poteto-mode Hillclimb. Each rung has a numb
 |---|---|---|---|---|---|
 | R0 | Gate | All three | `scripts/verify.sh` passes: tests, a release build, and no secret, home path or agent in a commit | yes | yes |
 | R1 | Rules | Never wrong | rules of the shade model held by a seeded property test in the `Properties` suite, of the 5 below | 0/5 | 5/5 |
-| R2 | Package | Never wrong | checks the packaged `dist/Dimmer.app` passes: it builds, its signature verifies, bundle id `me.arianpradana.dimmer`, no Dock icon, version from `package.json`, the minimum macOS that `Package.swift` targets | 6/6 | 6/6 |
+| R2 | Package | Never wrong | checks the packaged `dist/Dimmer.app` passes: it builds, its signature verifies, bundle id `me.arianpradana.dimmer`, no Dock icon, version from `package.json`, the minimum macOS that `apps/app/Package.swift` targets | 6/6 | 6/6 |
 | R3 | Overlay | Never wrong | `--bench`: at 50% the overlay is on screen within 5 s, and at full brightness no overlay window stays on screen | 2/2 | 2/2 |
 | R4 | Speed | Never slow | `--bench`: numbers at or under the best Dimmer has measured: launch to overlay 150 ms, footprint 12.5 MB, idle CPU 0.23 ms a second, binary 140 KB | 1/4 | 4/4 |
 | R5 | Memory | Never slow | `--bench`: the empty AppKit status-item app's 11.6 MB as a share of Dimmer's footprint, with the profile's `hot_spot` | 87% | 100% |
@@ -20,7 +20,7 @@ Climb in order: a rung above an unmet one does not count. Speed rungs start afte
 
 ## The model's rules (R1)
 
-Each rule is one `@Test` in a `@Suite struct Properties` under `Tests/ShadeCoreTests/`, named exactly as below. It checks the rule over many generated inputs from a fixed seed, not one example.
+Each rule is one `@Test` in a `@Suite struct Properties` under `apps/app/Tests/ShadeCoreTests/`, named exactly as below. It checks the rule over many generated inputs from a fixed seed, not one example.
 
 1. `brightness stays in range`: after any sequence of set, brighter, dimmer and toggle, brightness is between 10% and 100%. Below 10% a person can be locked out of the screen.
 2. `alpha follows brightness`: the overlay alpha is 1 minus brightness when the shade is on and 0 when it is off, so it never passes 90%.
@@ -33,7 +33,7 @@ Each rule is one `@Test` in a `@Suite struct Properties` under `Tests/ShadeCoreT
 - `scripts/score --no-gate` measures R1 and R2 in a few seconds. `--bench` adds R3 to R5: it dims the screen for about two minutes, so run it on an idle Mac, never beside a build. `--all` lists every failing case, not only the first.
 - R3 to R5 need the screen to themselves, so one agent climbs this repo at a time.
 - A speed claim needs at least 6 interleaved pairs through `scripts/bench`, each from a fresh `scripts/bundle.sh` of the same commit. One `scripts/score --bench` run is a baseline, not a claim that a change is faster.
-- Where to look: for R1, the rule above and `Sources/ShadeCore/Shade.swift`. For R2, `scripts/bundle.sh`. For R3, `Sources/Dimmer/Overlays.swift`. For R4 and R5, the `hot_spot` the score prints.
+- Where to look: for R1, the rule above and `apps/app/Sources/ShadeCore/Shade.swift`. For R2, `scripts/bundle.sh`. For R3, `apps/app/Sources/Dimmer/Overlays.swift`. For R4 and R5, the `hot_spot` the score prints.
 - An R1 test must fail first: break the rule on purpose, watch the test fail, then restore the code. A test that restates the code does not count.
 - Never edit `scripts/score` to raise a number.
 

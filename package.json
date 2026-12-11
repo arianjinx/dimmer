@@ -5,10 +5,13 @@
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "start": "swift run Dimmer",
-    "test": "swift test",
+    "start": "bun run --cwd apps/app start",
+    "test": "bun --filter '*' test",
     "check": "scripts/verify.sh",
     "bench": "scripts/bench",
     "bundle": "scripts/bundle.sh",

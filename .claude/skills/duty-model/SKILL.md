@@ -1,6 +1,6 @@
 ---
 name: duty-model
-description: Model-checks Dimmer's on-duty logic (lid closed or open, screens plugged and unplugged, shortcut recording, the status item and the overlay windows) with TLA+ in formal/Duty.tla. Use before changing Controller in Sources/Dimmer/main.swift, Overlays.swift, the Duty or isDocked code in Sources/ShadeCore/Shade.swift, or SettingsWindow's recording, and when a bug report says the shade showed on the laptop screen, a screen stayed undimmed, the icon stayed after the lid opened, or a shortcut fired while recording.
+description: Model-checks Dimmer's on-duty logic (lid closed or open, screens plugged and unplugged, shortcut recording, the status item and the overlay windows) with TLA+ in formal/Duty.tla. Use before changing Controller in apps/app/Sources/Dimmer/main.swift, Overlays.swift, the Duty or isDocked code in apps/app/Sources/ShadeCore/Shade.swift, or SettingsWindow's recording, and when a bug report says the shade showed on the laptop screen, a screen stayed undimmed, the icon stayed after the lid opened, or a shortcut fired while recording.
 ---
 
 # Dimmer duty model
@@ -29,7 +29,7 @@ The model checks each property in every reachable state. "Settled" means no scre
 | `LaptopNeverShaded` | Once settled, no shade sits on the built-in screen, unless `showAlways` is set. | The laptop screen goes dark when the lid opens. |
 | `EveryScreenShaded` | Once settled while dimming, every active screen has a shade. | A monitor plugged in while dimmed stays bright. |
 
-Brightness numbers, the 10% floor and stepping are not here; the `Properties` suite in `Tests/ShadeCoreTests/` holds them, and `scripts/mutants` proves those tests can fail.
+Brightness numbers, the 10% floor and stepping are not here; the `Properties` suite in `apps/app/Tests/ShadeCoreTests/` holds them, and `scripts/mutants` proves those tests can fail.
 
 ## How the model maps to the code
 
@@ -67,10 +67,10 @@ Then retell the trace in the code's words, one callback per line, such as: "lid 
 
 ## Coverage record
 
-- `Sources/Dimmer/main.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`
-- `Sources/Dimmer/Overlays.swift`: `render(alpha:)`, `screensChanged`, `rebuild`
-- `Sources/ShadeCore/Shade.swift`: `isDocked`, `Duty`
-- `Sources/Dimmer/SettingsWindow.swift`: `record`, `stopRecording`
+- `apps/app/Sources/Dimmer/main.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`
+- `apps/app/Sources/Dimmer/Overlays.swift`: `render(alpha:)`, `screensChanged`, `rebuild`
+- `apps/app/Sources/ShadeCore/Shade.swift`: `isDocked`, `Duty`
+- `apps/app/Sources/Dimmer/SettingsWindow.swift`: `record`, `stopRecording`
 
 Last confirmed against commit `07661f6`. If `git log 07661f6..HEAD -- <the files above>` lists commits, check that the model still describes them before trusting a pass.
 

@@ -3,7 +3,7 @@
 # A property test never seen failing proves nothing. Restores the sources on exit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-model=Sources/ShadeCore/Shade.swift
+model=apps/app/Sources/ShadeCore/Shade.swift
 backup=$(mktemp)
 cp "$model" "$backup"
 trap 'cp "$backup" "$model"; rm -f "$backup"' EXIT
@@ -28,7 +28,7 @@ import os, sys
 p = sys.argv[1]; s = open(p).read(); f = os.environ["MUT_FROM"]
 assert s.count(f) == 1, "mutant anchor not found once: " + f
 open(p, "w").write(s.replace(f, os.environ["MUT_TO"]))' "$model"
-  out=$(swift test --filter "Properties|DutyProperties" 2>&1 || true)
+  out=$(swift test --package-path apps/app --filter "Properties|DutyProperties" 2>&1 || true)
   if grep -qF "✘ Test \"$rule\"" <<<"$out"; then
     caught=$((caught + 1)); echo "caught: $rule"
   else

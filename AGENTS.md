@@ -2,15 +2,15 @@
 
 A macOS menubar screen dimmer. It lays a black, click-through window over every screen and sets that window's alpha from a brightness slider, global shortcuts or a scroll over the menubar icon. It is one native Swift binary: no runtime beside AppKit.
 
-Kind: native Swift, a SwiftPM macOS menu-bar app, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: there is no `LAUNCH.md`, and the app runs only on the owner's Mac.
+Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspace, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: there is no `LAUNCH.md`, and the app runs only on the owner's Mac.
 
-- `Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, and the overlay alpha. Tested in `Tests/`.
-- `Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`isDocked` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
-- `Sources/Dimmer/Overlays.swift`: one window per screen at layer 1001. Only `alphaValue` changes while dimming. At alpha 0 the windows leave the screen, so an undimmed Mac composites nothing extra.
-- `Sources/Dimmer/Hotkeys.swift`: Carbon `RegisterEventHotKey`, so no Accessibility permission. Defaults are ⌃⌥⌘D toggle, ⌃⌥⌘↑ brighter, ⌃⌥⌘↓ dimmer.
-- `Sources/Dimmer/StatusMenu.swift` and `SettingsWindow.swift`: the menu and the settings window, built in code. Settings is built on first open only.
+- `apps/app/Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, and the overlay alpha. Tested in `apps/app/Tests/`.
+- `apps/app/Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`isDocked` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
+- `apps/app/Sources/Dimmer/Overlays.swift`: one window per screen at layer 1001. Only `alphaValue` changes while dimming. At alpha 0 the windows leave the screen, so an undimmed Mac composites nothing extra.
+- `apps/app/Sources/Dimmer/Hotkeys.swift`: Carbon `RegisterEventHotKey`, so no Accessibility permission. Defaults are ⌃⌥⌘D toggle, ⌃⌥⌘↑ brighter, ⌃⌥⌘↓ dimmer.
+- `apps/app/Sources/Dimmer/StatusMenu.swift` and `SettingsWindow.swift`: the menu and the settings window, built in code. Settings is built on first open only.
 - Settings live in UserDefaults (`me.arianpradana.dimmer`). Any key can be overridden for one launch with an argument, such as `-brightness 0.5`.
-- `Sources/Dimmer/Signature.swift` is the maker's standard, the same in each of his menubar apps. It sets the bundle id family `me.arianpradana.<app>`, the login item, the end of the menu (Settings… when the app has one, Start at Login, About, Quit), the About panel, the credit line "Made by arianjinx · arianpradana.me", and the menubar order of those apps: `statusItem(length:)` saves each icon's spot so it comes back in the same place after every login. Change it only as part of changing that standard, byte for byte the same in every app.
+- `apps/app/Sources/Dimmer/Signature.swift` is the maker's standard, the same in each of his menubar apps. It sets the bundle id family `me.arianpradana.<app>`, the login item, the end of the menu (Settings… when the app has one, Start at Login, About, Quit), the About panel, the credit line "Made by arianjinx · arianpradana.me", and the menubar order of those apps: `statusItem(length:)` saves each icon's spot so it comes back in the same place after every login. Change it only as part of changing that standard, byte for byte the same in every app.
 
 ## Commands
 
