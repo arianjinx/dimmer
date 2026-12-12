@@ -125,7 +125,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
       icon.setAccessibilityElement(false)
     }
     low.frame = NSRect(x: 14, y: 7, width: 18, height: 18)
-    slider.frame = NSRect(x: 38, y: 6, width: 184, height: 20)
+    let sliderHeight = slider.fittingSize.height
+    let shadow = slider.alignmentRectInsets
+    slider.frame = NSRect(
+      x: 38, y: (row.frame.height - sliderHeight + shadow.top - shadow.bottom) / 2, width: 184, height: sliderHeight)
     high.frame = NSRect(x: 228, y: 7, width: 18, height: 18)
     row.autoresizingMask = .width
     slider.autoresizingMask = .width
