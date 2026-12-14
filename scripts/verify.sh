@@ -74,5 +74,7 @@ if ! command -v gitleaks >/dev/null; then
 fi
 gitleaks git --no-banner --redact .
 git diff HEAD | gitleaks stdin --no-banner --redact
+# git diff skips new files until they are added, so scan each untracked, unignored file too.
+git ls-files -z --others --exclude-standard | xargs -0 -r -n1 gitleaks dir --no-banner --redact --log-level warn
 
 echo "verify: green"
