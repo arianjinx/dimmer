@@ -15,7 +15,11 @@ func keysInSources() throws -> Set<String> {
   return keys
 }
 
-func formatSpecifiers(_ s: String) -> [String] { s.matches(of: /%[@d]/).map { String($0.output) } }
+/// Every conversion in a String(format:) string, such as %@, %d, %1$@ or %ld. A translation that adds
+/// one, %s included, would read a missing argument, so the test must see them all; %% is literal text.
+func formatSpecifiers(_ s: String) -> [String] {
+  s.matches(of: /%(?:\d+\$)?[-+ #0'.\d]*(?:hh|h|ll|l|q|z|t|j|L)?[@%a-zA-Z]/).map { String($0.output) }.filter { $0 != "%%" }
+}
 
 @Test(arguments: ["id", "de", "es", "fr", "ja", "zh-Hans"])
 func `every language translates every string the app shows`(language: String) throws {
