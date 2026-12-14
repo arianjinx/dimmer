@@ -11,15 +11,17 @@ sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum 
 
 bun_version=$(sed -n 's/.*"packageManager": "bun@\([^"]*\)".*/\1/p' package.json)
 if [ "$(bun --version 2>/dev/null || true)" != "$bun_version" ]; then
+  # Pinned here, not read from the release, so a swapped release fails. The sums come from Bun's
+  # SHASUMS256.txt.asc, checked against its release key F3DCC08A8572C0749B3E18888EAB4D40A7B22B59.
+  [ "$bun_version" = 1.4.5 ] || { echo "setup: pin the sums for bun $bun_version below first" >&2 && exit 1; }
   case "$(uname -s)-$(uname -m)" in
-    Darwin-arm64) target=darwin-aarch64 ;;
-    Linux-x86_64) target=linux-x64 ;;
-    Linux-aarch64) target=linux-aarch64 ;;
+    Darwin-arm64) target=darwin-aarch64 sum=b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10 ;;
+    Linux-x86_64) target=linux-x64 sum=94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb ;;
+    Linux-aarch64) target=linux-aarch64 sum=18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84 ;;
     *) echo "setup: no Bun build for $(uname -sm)" >&2 && exit 1 ;;
   esac
-  base="https://github.com/oven-sh/bun/releases/download/bun-v$bun_version"
-  curl -fsSL -o "$tmp/bun-$target.zip" "$base/bun-$target.zip"
-  curl -fsSL "$base/SHASUMS256.txt" | grep " bun-$target.zip\$" | (cd "$tmp" && sha256 -c --quiet -)
+  curl -fsSL -o "$tmp/bun-$target.zip" "https://github.com/oven-sh/bun/releases/download/bun-v$bun_version/bun-$target.zip"
+  echo "$sum  $tmp/bun-$target.zip" | sha256 -c --quiet -
   unzip -qo "$tmp/bun-$target.zip" -d "$tmp"
   mkdir -p "$HOME/.bun/bin"
   install -m 755 "$tmp/bun-$target/bun" "$HOME/.bun/bin/bun"
