@@ -14,6 +14,7 @@ Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspac
 - `apps/app/Sources/Dimmer/Compatibility.swift` shadows AppKit's macOS 14 `activate()` so the app, Signature.swift included, runs on macOS 13.
 - Settings live in UserDefaults (`me.arianpradana.dimmer`). Any key can be overridden for one launch with an argument, such as `-brightness 0.5`.
 - `apps/app/Sources/Dimmer/Signature.swift` is the maker's standard, the same in each of his menubar apps. It sets the bundle id family `me.arianpradana.<app>`, the login item, the end of the menu (Settings… when the app has one, Start at Login, About, Quit), the About panel, the credit line "Made by arianjinx · arianpradana.me", and the menubar order of those apps: `statusItem(length:)` saves each icon's spot so it comes back in the same place after every login. Change it only as part of changing that standard, byte for byte the same in every app.
+- The brand every menu bar app follows, for the name, the app icon, its colours, the menu bar glyph, the credit and the README header, is [menubar-apps.md](https://github.com/arianjinx/standards/blob/main/brand/menubar-apps.md) in the standards repository. Its [icon prompts](https://github.com/arianjinx/standards/blob/main/brand/icon-prompt.md) make this app's icon. A brand change lands there first.
 
 ## Commands
 
