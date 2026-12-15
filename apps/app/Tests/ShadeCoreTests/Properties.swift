@@ -22,16 +22,18 @@ extension SplitMix64 {
 
   mutating func brightness() -> Double {
     switch Int.random(in: 0..<10, using: &self) {
-    case 0: [.nan, .infinity, -.infinity, -1, 0, 0.1, 1, 2, .ulpOfOne, 0.1 - 1e-12].randomElement(using: &self)!
+    case 0: pick([.nan, .infinity, -.infinity, -1, 0, 0.1, 1, 2, .ulpOfOne, 0.1 - 1e-12])
     default: Double.random(in: -0.5...1.5, using: &self)
     }
   }
 
-  mutating func steps() -> Int { Shade.stepChoices.randomElement(using: &self)! }
+  mutating func pick<T>(_ choices: [T]) -> T { choices[Int.random(in: choices.indices, using: &self)] }
+
+  mutating func steps() -> Int { pick(Shade.stepChoices) }
 
   mutating func op() -> Op {
     Int.random(in: 0..<4, using: &self) == 0
-      ? .set(brightness()) : .step(Action.allCases.randomElement(using: &self)!, steps())
+      ? .set(brightness()) : .step(pick(Action.allCases), steps())
   }
 
   mutating func shade() -> Shade {

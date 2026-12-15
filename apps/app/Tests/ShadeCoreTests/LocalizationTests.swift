@@ -5,12 +5,12 @@ import ShadeCore
 let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
 func keysInSources() throws -> Set<String> {
-  let pattern = try Regex(#"localized\("((?:[^"\\]|\\.)*)"\)"#)
   var keys = Set(standardMenuShortcuts.values)
-  let sources = FileManager.default.enumerator(at: repo.appending(path: "Sources"), includingPropertiesForKeys: nil)!
+  let sources = try #require(
+    FileManager.default.enumerator(at: repo.appending(path: "Sources"), includingPropertiesForKeys: nil))
   for case let file as URL in sources where file.pathExtension == "swift" {
     let text = try String(contentsOf: file, encoding: .utf8)
-    for match in text.matches(of: pattern) { keys.insert(String(match.output[1].substring!)) }
+    for match in text.matches(of: #/localized\("((?:[^"\\]|\\.)*)"\)/#) { keys.insert(String(match.output.1)) }
   }
   return keys
 }

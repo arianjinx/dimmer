@@ -26,8 +26,8 @@ let dimmerDefaults: [Action: Hotkey] = [
   #expect(conflict(copy, for: .dimmer, current: [:], system: [])?.message == "Apps use this shortcut for Copy. Pick another.")
 }
 
-@Test func `another Dimmer action's shortcut is refused, the same action's is not`() {
-  let up = dimmerDefaults[.brighter]!
+@Test func `another Dimmer action's shortcut is refused, the same action's is not`() throws {
+  let up = try #require(dimmerDefaults[.brighter])
   #expect(conflict(up, for: .dimmer, current: dimmerDefaults, system: []) == .action(.brighter))
   #expect(conflict(up, for: .brighter, current: dimmerDefaults, system: []) == nil)
 }
