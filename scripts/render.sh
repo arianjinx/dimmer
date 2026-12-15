@@ -14,10 +14,11 @@ app=$out/Render.app
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 shell=()
 for f in apps/app/Sources/Dimmer/*.swift; do [ "$(basename "$f")" = main.swift ] || shell+=("$f"); done
+features=(-enable-upcoming-feature NonisolatedNonsendingByDefault -enable-upcoming-feature InferIsolatedConformances)
 if [ ! -x "$app/Contents/MacOS/render" ] || [ -n "$(find apps/app/Sources scripts/render/main.swift -newer "$app/Contents/MacOS/render")" ]; then
-  swiftc -O -parse-as-library -module-name ShadeCore -emit-library -static -emit-module \
+  swiftc -O "${features[@]}" -parse-as-library -module-name ShadeCore -emit-library -static -emit-module \
     -emit-module-path "$out" -o "$out/libShadeCore.a" apps/app/Sources/ShadeCore/*.swift
-  swiftc -O -default-isolation MainActor -I "$out" -L "$out" -lShadeCore scripts/render/main.swift "${shell[@]}" \
+  swiftc -O "${features[@]}" -default-isolation MainActor -I "$out" -L "$out" -lShadeCore scripts/render/main.swift "${shell[@]}" \
     -o "$app/Contents/MacOS/render"
 fi
 rm -rf "$app"/Contents/Resources/*.lproj
