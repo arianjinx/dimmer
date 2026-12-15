@@ -1,7 +1,7 @@
 ---- MODULE Duty ----
 (* Dimmer's controller as the main thread runs it. Each action is one AppKit callback, which
    runs to the end before the next one starts, so each is one step here.
-   apps/app/Sources/Dimmer/main.swift: Controller.start, dockChanged, perform, setBrightness, setRecording, render.
+   apps/app/Sources/Dimmer/Controller.swift: Controller.start, dockChanged, perform, setBrightness, setRecording, render.
    apps/app/Sources/Dimmer/Overlays.swift: render(alpha:), screensChanged, rebuild.
    apps/app/Sources/ShadeCore/Shade.swift: Duty and Shade.
    The window server is the environment: it changes the active screens at any time, moves the

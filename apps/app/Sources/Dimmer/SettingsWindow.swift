@@ -166,17 +166,21 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
   @objc private func confirmReset() {
     stopRecording()
-    let alert = NSAlert()
-    alert.messageText = localized("Reset Dimmer to its defaults?")
-    alert.informativeText = localized("Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change.")
-    alert.addButton(withTitle: localized("Reset")).hasDestructiveAction = true
-    alert.addButton(withTitle: localized("Cancel"))
-    alert.beginSheetModal(for: window) { [unowned self] response in
+    Self.resetAlert().beginSheetModal(for: window) { [unowned self] response in
       guard response == .alertFirstButtonReturn else { return }
       controller.resetToDefaults()
       showWarning(nil)
       refreshControls()
     }
+  }
+
+  static func resetAlert() -> NSAlert {
+    let alert = NSAlert()
+    alert.messageText = localized("Reset Dimmer to its defaults?")
+    alert.informativeText = localized("Brightness, color, steps and shortcuts return to their defaults. Start at Login and the icon's place in the menu bar don't change.")
+    alert.addButton(withTitle: localized("Reset")).hasDestructiveAction = true
+    alert.addButton(withTitle: localized("Cancel"))
+    return alert
   }
 
   private func refreshControls() {

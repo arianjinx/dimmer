@@ -6,7 +6,7 @@ Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspac
 
 - `apps/app/Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, the overlay alpha, the tint, and `Duty`: when Dimmer is on duty and whether its shortcuts are live. `Shortcuts.swift` decides what already holds a shortcut. Property tests in `apps/app/Tests/` hold its rules, and `scripts/mutants` proves each test can fail.
 - `formal/Duty.tla`: a TLA+ model of the controller's callbacks, the lid and the screens. `scripts/formal` checks it; the `duty-model` skill says when and how.
-- `apps/app/Sources/Dimmer/main.swift`: the controller. It owns the one `Shade` value and renders every change. It is on duty only while docked (`Duty` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
+- `apps/app/Sources/Dimmer/Controller.swift`: the controller, which `main.swift` starts. It owns the one `Shade` value and renders every change. It is on duty only while docked (`Duty` in ShadeCore: no active built-in screen); otherwise it has no status item, no hotkeys and no overlay. The `showAlways` key keeps it on duty, and the bench passes it.
 - `apps/app/Sources/Dimmer/Overlays.swift`: one window per screen at layer 1001. Only `alphaValue` changes while dimming. At alpha 0 the windows leave the screen, so an undimmed Mac composites nothing extra.
 - `apps/app/Sources/Dimmer/Hotkeys.swift`: Carbon `RegisterEventHotKey`, so no Accessibility permission. Defaults are ⌃⌥⌘D toggle, ⌃⌥⌘↑ brighter, ⌃⌥⌘↓ dimmer.
 - `apps/app/Sources/Dimmer/StatusMenu.swift` and `SettingsWindow.swift`: the menu and the settings window, built in code. The menu fills on its first open and Settings is built on first open, so launch pays for the icon only. The sun icons are drawn in code, which costs about 0.7 MB less than an SF Symbol.
@@ -21,6 +21,7 @@ Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspac
 - Run: `bun run start`
 - Test: `bun run test`
 - Package: `bun run bundle` builds `dist/Dimmer.app`. `bun run install:app` also copies it to /Applications and starts it. On its first run it adds itself to Login Items.
+- Render: `scripts/render.sh <dir> [language]` draws the menubar glyphs, the Settings window and the reset alert offscreen in light and dark, and prints the menu for each shade.
 - Benchmark: `bun run bench`. It launches the packaged app fresh several times and prints medians.
 - Gate: `scripts/verify.sh`. The orb half runs anywhere: the frozen install, the agent files, the Bun supply settings, `bash -n` on every script, no third-party package, no known advisory in a tracked lockfile (osv-scanner, which needs api.osv.dev), and the privacy, agent-commit and secret checks. The app half runs the tests and an arm64 release build, unless `VERIFY_SKIP_APP=1`. `.githooks/pre-push` runs it and `.githooks/commit-msg` refuses an agent in a commit; `bash .agents/setup` turns the hooks on and installs Bun, gitleaks and osv-scanner.
 - Score: `scripts/score --no-gate` for R1 and R2, and `--bench` for R3 to R5. It prints one JSON object.

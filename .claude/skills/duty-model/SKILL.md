@@ -1,6 +1,6 @@
 ---
 name: duty-model
-description: Model-checks Dimmer's on-duty logic (lid closed or open, screens plugged and unplugged, shortcut recording, the status item and the overlay windows) with TLA+ in formal/Duty.tla. Use before changing Controller in apps/app/Sources/Dimmer/main.swift, Overlays.swift, the Duty or isDocked code in apps/app/Sources/ShadeCore/Shade.swift, or SettingsWindow's recording, and when a bug report says the shade showed on the laptop screen, a screen stayed undimmed, the icon stayed after the lid opened, or a shortcut fired while recording.
+description: Model-checks Dimmer's on-duty logic (lid closed or open, screens plugged and unplugged, shortcut recording, the status item and the overlay windows) with TLA+ in formal/Duty.tla. Use before changing Controller in apps/app/Sources/Dimmer/Controller.swift, Overlays.swift, the Duty or isDocked code in apps/app/Sources/ShadeCore/Shade.swift, or SettingsWindow's recording, and when a bug report says the shade showed on the laptop screen, a screen stayed undimmed, the icon stayed after the lid opened, or a shortcut fired while recording.
 ---
 
 # Dimmer duty model
@@ -68,7 +68,7 @@ Then retell the trace in the code's words, one callback per line, such as: "lid 
 
 ## Coverage record
 
-- `apps/app/Sources/Dimmer/main.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`, `record` (it registers once to learn whether macOS refuses a key, then leaves registration as `hotkeysLive` says, inside one callback), `setTint` (repaints only)
+- `apps/app/Sources/Dimmer/Controller.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`, `record` (it registers once to learn whether macOS refuses a key, then leaves registration as `hotkeysLive` says, inside one callback), `setTint` (repaints only)
 - `apps/app/Sources/Dimmer/Overlays.swift`: `render(alpha:)`, `screensChanged`, `rebuild`
 - `apps/app/Sources/ShadeCore/Shade.swift`: `isDocked`, `Duty`
 - `apps/app/Sources/Dimmer/SettingsWindow.swift`: `record`, `stopRecording`
