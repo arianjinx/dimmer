@@ -17,7 +17,14 @@
     "bundle": "scripts/bundle.sh",
     "install:app": "scripts/bundle.sh --install",
     "score": "scripts/score",
-    "check:all": "scripts/check-all"
+    "check:all": "scripts/check-all",
+    "release": "scripts/release.sh"
   },
-  "trustedDependencies": []
+  "trustedDependencies": [],
+  "description": "macOS menu bar dimmer for external screens, with a warm tint and global shortcuts. One native Swift binary.",
+  "license": "MIT",
+  "cask": {
+    "desc": "Dims external displays below their lowest brightness",
+    "zap": []
+  }
 }
