@@ -73,7 +73,7 @@ Then retell the trace in the code's words, one callback per line, such as: "lid 
 - `apps/app/Sources/ShadeCore/Shade.swift`: `isDocked`, `Duty`
 - `apps/app/Sources/Dimmer/SettingsWindow.swift`: `record`, `stopRecording`
 
-Last confirmed against commit `64db51c`. If `git log 64db51c..HEAD -- <the files above>` lists commits, check that the model still describes them before trusting a pass.
+Last confirmed against commit `d6c2dcc`. If `git log d6c2dcc..HEAD -- <the files above>` lists commits, check that the model still describes them before trusting a pass.
 
 ## What it does not cover
 
