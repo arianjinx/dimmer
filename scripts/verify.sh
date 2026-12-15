@@ -30,6 +30,9 @@ jq -e '.trustedDependencies == []' package.json >/dev/null \
 grep -q 'bash .agents/setup' .cursor/environment.json || fail ".cursor/environment.json must run bash .agents/setup"
 grep -q '.agents/setup' .claude/settings.json || fail ".claude/settings.json must run .agents/setup on a remote session start"
 
+# Swift: the maker's Swift rules, held by a lint that needs no toolchain.
+scripts/swift-lint >/dev/null || fail "scripts/swift-lint found code that breaks the Swift rules; its findings are above"
+
 # Dependencies: none. A third-party package needs a dependency audit rung in scripts/score first.
 if grep -q '\.package(' apps/app/Package.swift; then
   fail "apps/app/Package.swift adds a third-party package; add an audit rung to scripts/score before it lands"
