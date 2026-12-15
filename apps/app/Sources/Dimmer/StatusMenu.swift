@@ -10,40 +10,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   private lazy var enableItem = NSMenuItem(title: localized("Dim Screens"), action: #selector(toggle), keyEquivalent: "")
   private lazy var stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
   private unowned let controller: Controller
-  private static let bright = sun(long: true, description: "Dimmer")
-  private static let dim = sun(long: false, description: localized("Dimmer, dimming"))
-
-  /// A sun drawn in code: long rays when bright; dots and a half-filled disc when dimming, so the two read
-  /// apart at a glance. Drawing it costs about 0.7 MB less
-  /// than an SF Symbol, which loads the whole symbol catalog.
-  static func sun(long: Bool, description: String) -> NSImage {
-    let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-      let center = NSPoint(x: 9, y: 9)
-      let disc = NSBezierPath(ovalIn: NSRect(x: 9 - 3.3, y: 9 - 3.3, width: 6.6, height: 6.6))
-      disc.lineWidth = 1.3
-      disc.stroke()
-      if !long {
-        NSGraphicsContext.saveGraphicsState()
-        NSBezierPath(rect: NSRect(x: 0, y: 0, width: 18, height: 9)).addClip()
-        disc.fill()
-        NSGraphicsContext.restoreGraphicsState()
-      }
-      let rays = NSBezierPath()
-      rays.lineWidth = long ? 1.3 : 1.9
-      rays.lineCapStyle = .round
-      for i in 0..<8 {
-        let angle = Double(i) * .pi / 4
-        let (inner, outer) = long ? (5.7, 7.5) : (6.4, 6.45)
-        rays.move(to: NSPoint(x: center.x + inner * cos(angle), y: center.y + inner * sin(angle)))
-        rays.line(to: NSPoint(x: center.x + outer * cos(angle), y: center.y + outer * sin(angle)))
-      }
-      rays.stroke()
-      return true
-    }
-    image.isTemplate = true
-    image.accessibilityDescription = description
-    return image
-  }
+  /// The suns are drawn in code, so Dimmer never loads the SF Symbol catalog, which costs about 0.7 MB.
+  private static let bright = Glyph.sun.image(18, label: "Dimmer")
+  private static let dim = Glyph.sunDimmed.image(18, label: localized("Dimmer, dimming"))
 
   init(controller: Controller) {
     self.controller = controller
@@ -129,8 +98,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
   private func sliderRow() -> NSView {
     let row = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 32))
-    let low = NSImageView(image: Self.sun(long: false, description: localized("Darker")))
-    let high = NSImageView(image: Self.sun(long: true, description: localized("Brighter")))
+    let low = NSImageView(image: Glyph.sunDimmed.image(18, label: localized("Darker")))
+    let high = NSImageView(image: Glyph.sun.image(18, label: localized("Brighter")))
     for icon in [low, high] {
       icon.contentTintColor = .secondaryLabelColor
       icon.setAccessibilityElement(false)

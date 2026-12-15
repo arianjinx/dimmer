@@ -53,10 +53,11 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
       let text = NSTextField(wrappingLabelWithString: "")
       text.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
       text.preferredMaxLayoutWidth = Self.columnWidth - 24
-      let icon = NSImageView(
-        image: NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)!)
+      let triangle = Glyph.warning.image(13, filled: true)
+      let baseline = (triangle.size.height - text.font!.capHeight) / 2
+      triangle.alignmentRect = NSRect(x: 0, y: baseline, width: triangle.size.width, height: triangle.size.height - baseline)
+      let icon = NSImageView(image: triangle)
       icon.contentTintColor = .systemOrange
-      icon.symbolConfiguration = .init(pointSize: NSFont.smallSystemFontSize, weight: .regular)
       let warning = NSStackView(views: [icon, text])
       warning.alignment = .firstBaseline
       warning.spacing = 4
@@ -240,10 +241,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     button.tag = tag
     button.widthAnchor.constraint(equalToConstant: Self.controlWidth).isActive = true
     let clear = NSButton(
-      image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: nil)!,
-      target: self, action: #selector(clear(_:)))
+      image: Glyph.close.image(16, filled: true), target: self, action: #selector(clear(_:)))
     clear.isBordered = false
-    clear.symbolConfiguration = .init(pointSize: 13, weight: .regular)
     clear.contentTintColor = .tertiaryLabelColor
     clear.tag = tag
     clear.setAccessibilityLabel(String(format: localized("Clear the %@ shortcut"), action.title))

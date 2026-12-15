@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Draws Dimmer's surfaces offscreen, without showing a window, through the app's own StatusMenu and SettingsWindow.
 # Usage: scripts/render.sh <dir> [language]. Writes into <dir>: icons.png (each glyph on a light and a dark menu bar),
-# settings-light.png, settings-dark.png (another tint, steps and a cleared shortcut), menu-slider-*.png, reset-*.png,
+# settings-light.png, settings-dark.png (another tint, steps and a cleared shortcut), settings-conflict-*.png (a shortcut warning), menu-slider-*.png, reset-*.png,
 # and prints the menu for each shade. language is one of apps/app/assets/Localizations, en by default.
 set -euo pipefail
 cd "$(dirname "$0")/.."

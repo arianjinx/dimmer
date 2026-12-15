@@ -25,8 +25,8 @@ func snapshot(_ view: NSView, _ look: NSAppearance.Name, _ name: String) {
 
 func icons() {
   let scenes: [(String, NSImage)] = [
-    ("off, or at 100%", StatusMenu.sun(long: true, description: "")),
-    ("dimming", StatusMenu.sun(long: false, description: "")),
+    ("off, or at 100%", Glyph.sun.image(18)),
+    ("dimming", Glyph.sunDimmed.image(18)),
   ]
   let scale: CGFloat = 4, rowHeight: CGFloat = 24, width: CGFloat = 220
   let height = rowHeight * CGFloat(scenes.count)
@@ -96,9 +96,23 @@ func settings(_ controller: Controller) {
     }
     window.appearance = NSAppearance(named: appearance)
     snapshot(view, appearance, "settings-\(look).png")
+    showConflict(in: view)
+    snapshot(view, appearance, "settings-conflict-\(look).png")
     window.close()
     _ = settings
   }
+}
+
+func showConflict(in view: NSView) {
+  func grids(_ view: NSView) -> [NSGridView] { (view as? NSGridView).map { [$0] } ?? view.subviews.flatMap(grids) }
+  guard let grid = grids(view).first,
+    let row = (0..<grid.numberOfRows).map(grid.row(at:)).first(where: { $0.isHidden }),
+    let warning = (0..<row.numberOfCells).compactMap({ row.cell(at: $0).contentView as? NSStackView }).first,
+    let text = warning.views.compactMap({ $0 as? NSTextField }).first
+  else { fatalError("the Settings window has no shortcut warning row") }
+  text.stringValue = localized("Use ⌘, ⌥ or ⌃ in the shortcut.")
+  row.isHidden = false
+  view.setFrameSize(view.fittingSize)
 }
 
 func reset() {
