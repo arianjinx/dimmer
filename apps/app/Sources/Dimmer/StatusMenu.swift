@@ -8,6 +8,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   private let menu = NSMenu()
   private lazy var slider = NSSlider(value: 1, minValue: Shade.range.lowerBound, maxValue: 1, target: nil, action: nil)
   private lazy var enableItem = NSMenuItem(title: localized("Dim Screens"), action: #selector(toggle), keyEquivalent: "")
+  private lazy var stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
   private unowned let controller: Controller
   private static let bright = sun(long: true, description: "Dimmer")
   private static let dim = sun(long: false, description: localized("Dimmer, dimming"))
@@ -58,6 +59,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     slider.isContinuous = true
     slider.setAccessibilityLabel(localized("Brightness"))
     enableItem.target = self
+    stateItem.isEnabled = false
+    menu.addItem(stateItem)
     let sliderItem = NSMenuItem()
     sliderItem.view = sliderRow()
     menu.addItem(sliderItem)
@@ -92,7 +95,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     Signature.shared.refresh()
     slider.doubleValue = controller.shade.brightness
     describeSlider()
-    enableItem.state = controller.shade.isEnabled ? .on : .off
+    describeState()
   }
 
   func menuDidClose(_ menu: NSMenu) { controller.persist() }
@@ -100,6 +103,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   @objc private func sliderMoved() {
     controller.setBrightness(slider.doubleValue, persist: false)
     describeSlider()
+    describeState()
+  }
+
+  /// The dimmed line at the top says what Dimmer is doing now; the slider alone does not say off from 100%.
+  private func describeState() {
+    let shade = controller.shade
+    stateItem.title = shade.needsOverlay ? String(format: localized("Dimmed to %@"), Self.percent(shade.brightness)) : localized("Not Dimming")
+    enableItem.state = shade.isEnabled ? .on : .off
   }
 
   private func describeSlider() {
