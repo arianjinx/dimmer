@@ -60,3 +60,5 @@
 "Brightness" = "Helligkeit";
 "Dimmed to %@" = "Abgedunkelt auf %@";
 "Not Dimming" = "Nicht abgedunkelt";
+"Other colors also tint the screen." = "Andere Farben tönen den Bildschirm auch.";
+"How far each brightness shortcut moves." = "Wie weit ein Helligkeitskurzbefehl springt.";

@@ -60,3 +60,5 @@
 "Brightness" = "亮度";
 "Dimmed to %@" = "已调暗至 %@";
 "Not Dimming" = "未调暗";
+"Other colors also tint the screen." = "黑色以外的颜色还会给屏幕着色。";
+"How far each brightness shortcut moves." = "每次按亮度快捷键调整的幅度。";

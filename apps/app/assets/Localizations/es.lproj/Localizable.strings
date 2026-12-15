@@ -60,3 +60,5 @@
 "Brightness" = "Brillo";
 "Dimmed to %@" = "Atenuado al %@";
 "Not Dimming" = "Sin atenuar";
+"Other colors also tint the screen." = "Los demás colores también tiñen la pantalla.";
+"How far each brightness shortcut moves." = "Cuánto cambia cada atajo de brillo.";

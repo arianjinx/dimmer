@@ -46,8 +46,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     for popup in [tint, steps] { popup.widthAnchor.constraint(equalToConstant: Self.controlWidth).isActive = true }
 
     let grid = NSGridView(views: [labelled(localized("Color:"), tint)])
+    addHint(localized("Other colors also tint the screen."), to: grid)
     for action in Action.allCases {
-      grid.addRow(with: recorderRow(for: action))
+      let recorder = grid.addRow(with: recorderRow(for: action))
+      if action == Action.allCases.first { recorder.topPadding = 12 }
       let text = NSTextField(wrappingLabelWithString: "")
       text.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
       text.preferredMaxLayoutWidth = Self.columnWidth - 24
@@ -64,12 +66,12 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
       warnings[action] = (row, text)
     }
     grid.addRow(with: labelled(localized("Brightness steps:"), steps))
+    addHint(localized("How far each brightness shortcut moves."), to: grid)
     grid.column(at: 0).xPlacement = .trailing
     grid.column(at: 1).width = Self.columnWidth
     grid.rowAlignment = .firstBaseline
     grid.rowSpacing = 8
     grid.columnSpacing = 8
-    grid.row(at: 1).topPadding = 12
 
     let separator = NSBox()
     separator.boxType = .separator
@@ -253,6 +255,15 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     let controls = NSStackView(views: [button, clear])
     controls.spacing = 4
     return [label, controls]
+  }
+
+  /// One short secondary line under the control above it, for an option whose title does not say its effect.
+  private func addHint(_ text: String, to grid: NSGridView) {
+    let hint = NSTextField(wrappingLabelWithString: text)
+    hint.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+    hint.textColor = .secondaryLabelColor
+    hint.preferredMaxLayoutWidth = Self.columnWidth
+    grid.addRow(with: [NSGridCell.emptyContentView, hint]).topPadding = -4
   }
 
   private func labelled(_ text: String, _ control: NSControl) -> [NSView] {

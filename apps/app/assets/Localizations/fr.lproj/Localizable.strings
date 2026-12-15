@@ -60,3 +60,5 @@
 "Brightness" = "Luminosité";
 "Dimmed to %@" = "Assombri à %@";
 "Not Dimming" = "Aucun assombrissement";
+"Other colors also tint the screen." = "Les autres couleurs teintent aussi l’écran.";
+"How far each brightness shortcut moves." = "L’écart de chaque raccourci de luminosité.";

@@ -60,3 +60,5 @@
 "Brightness" = "明るさ";
 "Dimmed to %@" = "%@に減光中";
 "Not Dimming" = "減光していません";
+"Other colors also tint the screen." = "黒以外の色は画面に色も付けます。";
+"How far each brightness shortcut moves." = "明るさのショートカット1回で変わる量です。";

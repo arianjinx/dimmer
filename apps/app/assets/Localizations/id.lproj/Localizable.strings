@@ -60,3 +60,5 @@
 "Brightness" = "Kecerahan";
 "Dimmed to %@" = "Diredupkan ke %@";
 "Not Dimming" = "Tidak Diredupkan";
+"Other colors also tint the screen." = "Warna lain juga mewarnai layar.";
+"How far each brightness shortcut moves." = "Seberapa jauh tiap pintasan kecerahan bergeser.";
