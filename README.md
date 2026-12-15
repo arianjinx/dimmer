@@ -1,32 +1,72 @@
+<p><img src="docs/icon.png" width="96" height="96" alt="Dimmer icon"></p>
+
 # Dimmer
 
-Dimmer dims your Mac's screens from the menu bar. It lays a click-through layer over every screen, black or a warm, amber or red tint, and you set how dark it is with a slider, global shortcuts or a scroll over the menu bar icon. It never goes below 10% brightness, so you can always see enough to undo it.
+macOS menu bar dimmer for external screens, with a warm tint and global shortcuts. One native Swift binary.
 
-Dimmer works only while your Mac drives external screens with its lid closed, or on a Mac with no built-in screen. With the lid open it hides its icon, turns off its shortcuts and lifts the shade. It keeps running, so the next time the lid closes the icon comes back in its spot and the shade returns at the level you left it. To keep it on with the lid open, run `defaults write me.arianpradana.dimmer showAlways -bool YES` and restart it.
+<!-- Screenshot slot: save docs/screenshot.png, the Dimmer icon and its menu in the menu bar, then put ![The Dimmer icon and its menu in the menu bar](docs/screenshot.png) here. -->
 
-It runs on macOS 13 or later, on Apple silicon Macs, in English, Indonesian, German, Spanish, French, Japanese and Simplified Chinese. It is not on any store and nothing is deployed: you build it and install it on your own Mac.
+Dimmer makes your screens darker than their lowest brightness setting. It lays a click-through layer over every screen, in black or a warm, amber or red tint. You set how dark it is with a slider, a global shortcut or a scroll over the menu bar icon. It never goes below 10% brightness, so you can always see enough to undo it.
 
-## Everyday commands
+Dimmer works while your Mac drives external screens with its lid closed, or on a Mac with no built-in screen. With the lid open, it hides its icon, turns off its shortcuts and lifts the shade. It keeps running, so the next time you close the lid, the icon and the shade come back as you left them.
 
-- `bun run install:app` builds `dist/Dimmer.app`, copies it to /Applications and starts it. On its first run it adds itself to Login Items.
-- `bun run start` runs it from source.
-- `bun run test` runs the tests.
-- `scripts/verify.sh` is the gate every push passes.
-- `scripts/check-all` runs every check: the gate, the model's mutants, the TLA+ model in `formal/`, the package and `scripts/drive`, which checks the packaged app's windows. It takes about a minute.
-- `scripts/score` measures the goal in [GOAL.md](GOAL.md).
+## Install
 
-## Shortcuts
+1. Download `Dimmer-<version>.dmg` from the [latest release](https://github.com/arianjinx/dimmer/releases/latest).
+2. Open the DMG and drag Dimmer onto the Applications folder.
+3. Open Dimmer from Applications. Its sun icon appears in the menu bar.
 
-| Shortcut | Does |
+Dimmer needs macOS 13 or later on a Mac with Apple silicon. On its first run it adds itself to Login Items, so it starts each time you log in. Turn that off with Start at Login in its menu.
+
+> [!NOTE]
+> If macOS says it could not verify that Dimmer is free of malware, open System Settings › Privacy & Security, scroll down and select Open Anyway next to Dimmer. Then open Dimmer again. macOS asks this only once, and only for a build that Apple has not notarized.
+
+## Use
+
+| Shortcut | What it does |
 | --- | --- |
 | ⌃⌥⌘D | Turns the shade on or off |
 | ⌃⌥⌘↑ | One step brighter |
 | ⌃⌥⌘↓ | One step dimmer |
 
-Change them in Settings, from the menu bar icon. The recorder refuses a shortcut that macOS, a standard menu command or another app already holds, and says which.
+Change the shortcuts, the tint and the step size in Settings, from the menu bar icon. The shortcut recorder refuses a shortcut that macOS, a standard menu command or another app already uses, and says which.
 
-## Docs
+To keep Dimmer working with the lid open, run this command and then quit and reopen Dimmer:
 
-- [GOAL.md](GOAL.md): the ladder this repo climbs.
-- [Deviations](docs/DEVIATIONS.md): where Dimmer departs from a rule in GOAL.md, and why.
-- The stack rules live in `build/stack.md` in arianjinx-mode.
+```sh
+defaults write me.arianpradana.dimmer showAlways -bool YES
+```
+
+Dimmer is in English, Indonesian, German, Spanish, French, Japanese and Simplified Chinese.
+
+## Permissions
+
+Dimmer asks for no permissions. Its global shortcuts use the macOS hotkey service, which needs no Accessibility access. It makes no network connections.
+
+## Uninstall
+
+1. Open the Dimmer menu and turn off Start at Login.
+2. Choose Quit Dimmer from the same menu.
+3. Drag Dimmer from Applications to the Trash.
+4. To remove its settings too, run:
+
+   ```sh
+   defaults delete me.arianpradana.dimmer
+   ```
+
+## Build from source
+
+You need a Mac with Apple silicon, Xcode with Swift 6.2 or later, and [Bun](https://bun.sh).
+
+```sh
+bash .agents/setup
+bun run install:app
+```
+
+`bun run install:app` builds `dist/Dimmer.app`, copies it to Applications and opens it. `scripts/release.sh` builds the DMG for a release. [AGENTS.md](AGENTS.md) lists every command and how the code is laid out, [GOAL.md](GOAL.md) holds the goals the project measures itself against, and [docs/DEVIATIONS.md](docs/DEVIATIONS.md) says where Dimmer departs from them.
+
+## License
+
+[MIT](LICENSE), © 2026 Arian Pradana.
+
+Made by [arianjinx](https://arianpradana.me).
