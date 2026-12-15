@@ -4,7 +4,7 @@
 
 macOS menu bar dimmer for external screens, with a warm tint and global shortcuts. One native Swift binary.
 
-<!-- Screenshot slot: save docs/screenshot.png, the Dimmer icon and its menu in the menu bar, then put ![The Dimmer icon and its menu in the menu bar](docs/screenshot.png) here. -->
+![Dimmer's menu bar icon, brightness slider and Settings](docs/screenshot.png)
 
 Dimmer makes your screens darker than their lowest brightness setting. It lays a click-through layer over every screen, in black or a warm, amber or red tint. You set how dark it is with a slider, a global shortcut or a scroll over the menu bar icon. It never goes below 10% brightness, so you can always see enough to undo it.
 
