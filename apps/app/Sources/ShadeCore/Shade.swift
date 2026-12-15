@@ -1,4 +1,3 @@
-// Pure model of the shade. The app renders it; nothing here touches AppKit.
 import Foundation
 
 /// The text for `key` in the person's language, from the app's Localizable.strings, or `key` itself.
@@ -31,9 +30,12 @@ public struct Shade: Equatable, Sendable {
 
   public mutating func setBrightness(_ value: Double) { brightness = Self.clamp(value) }
 
+  /// An overlay at or below this opacity changes nothing a person can see, so it leaves the screen.
+  public static let invisibleAlpha = 0.001
+
   /// Opacity of the black overlay. Zero means no overlay needs to be on screen at all.
   public var dimAlpha: Double { isEnabled ? 1 - brightness : 0 }
-  public var needsOverlay: Bool { dimAlpha > 0.001 }
+  public var needsOverlay: Bool { dimAlpha > Self.invisibleAlpha }
 
   /// Moves to the next of `steps` evenly spaced levels across `range`, snapping from any position.
   /// Stepping brighter turns the shade on, so the key always does what it says.

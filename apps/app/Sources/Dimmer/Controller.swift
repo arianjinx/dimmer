@@ -12,25 +12,28 @@ final class Controller {
   private lazy var settings = SettingsWindow(controller: self)
   private var duty = Duty(showAlways: Store.showAlways)
 
+  /// A sleeping display is not active, and waking it posts no screen-parameters change, so both count.
+  private static let screenChanges = [
+    (NotificationCenter.default, NSApplication.didChangeScreenParametersNotification),
+    (NSWorkspace.shared.notificationCenter, NSWorkspace.screensDidWakeNotification),
+  ]
+  /// Scroll points that move the shade across its whole range: a trackpad sends fine points, a wheel whole lines.
+  private static let preciseScrollSpan = 400.0
+  private static let lineScrollSpan = 40.0
+  /// Scrolls and key repeats arrive many times a second; the disk needs the last value only.
+  private static let saveDelay = Duration.milliseconds(500)
+
   func start() {
     dockChanged()
-    // A sleeping display is not active, and waking it posts no screen-parameters change.
-    let screenChanges = [
-      (NotificationCenter.default, NSApplication.didChangeScreenParametersNotification),
-      (NSWorkspace.shared.notificationCenter, NSWorkspace.screensDidWakeNotification),
-    ]
-    for (center, name) in screenChanges {
+    for (center, name) in Self.screenChanges {
       center.addObserver(forName: name, object: nil, queue: .main) { [unowned self] _ in
-        MainActor.assumeIsolated {
-          // Undock first, so a lid opening never shows the shade on the laptop screen for a frame.
-          dockChanged()
-          overlays.screensChanged()
-        }
+        MainActor.assumeIsolated { screensChanged() }
       }
     }
     NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [unowned self] event in
       guard menu?.isStatusButton(event.window) == true else { return event }
-      let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY / 400 : event.scrollingDeltaY / 40
+      let span = event.hasPreciseScrollingDeltas ? Self.preciseScrollSpan : Self.lineScrollSpan
+      let delta = event.scrollingDeltaY / span
       setBrightness(shade.brightness + delta, persist: true)
       return nil
     }
@@ -106,6 +109,12 @@ final class Controller {
 
   func persist() { Store.save(shade) }
 
+  /// Undocks first, so a lid opening never shows the shade on the laptop screen for a frame.
+  private func screensChanged() {
+    dockChanged()
+    overlays.screensChanged()
+  }
+
   private func dockChanged() {
     duty.screensChanged(builtIn: Self.activeScreensBuiltIn())
     guard duty.onDuty != (menu != nil) else { return }
@@ -132,12 +141,12 @@ final class Controller {
     return ids.prefix(Int(count)).map { CGDisplayIsBuiltin($0) != 0 }
   }
 
-  /// Scrolls and key repeats arrive many times a second; the disk needs the last value only.
-  private var pendingSave: DispatchWorkItem?
+  private var pendingSave: Task<Void, Never>?
   private func scheduleSave() {
     pendingSave?.cancel()
-    let work = DispatchWorkItem { [unowned self] in persist() }
-    pendingSave = work
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+    pendingSave = Task {
+      guard (try? await Task.sleep(for: Self.saveDelay)) != nil else { return }
+      persist()
+    }
   }
 }

@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import ShadeCore
 
 /// An accessory app has no main menu, so nothing maps Escape or ⌘W to Close unless the window does.
@@ -6,7 +7,7 @@ final class ClosableWindow: NSWindow {
   override func performKeyEquivalent(with event: NSEvent) -> Bool {
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
     let commandW = flags == .command && event.charactersIgnoringModifiers == "w"
-    let escape = flags.isEmpty && event.keyCode == 53
+    let escape = flags.isEmpty && Int(event.keyCode) == kVK_Escape
     guard commandW || escape else { return super.performKeyEquivalent(with: event) }
     performClose(nil)
     return true
@@ -47,14 +48,15 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     let grid = NSGridView(views: [labelled(localized("Color:"), tint)])
     addHint(localized("Other colors also tint the screen."), to: grid)
-    for action in Action.allCases {
-      let recorder = grid.addRow(with: recorderRow(for: action))
-      if action == Action.allCases.first { recorder.topPadding = 12 }
+    for (tag, action) in Action.allCases.enumerated() {
+      let recorder = grid.addRow(with: recorderRow(for: action, tag: tag))
+      if tag == 0 { recorder.topPadding = 12 }
       let text = NSTextField(wrappingLabelWithString: "")
-      text.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+      let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+      text.font = font
       text.preferredMaxLayoutWidth = Self.columnWidth - 24
       let triangle = Glyph.warning.image(13, filled: true)
-      let baseline = (triangle.size.height - text.font!.capHeight) / 2
+      let baseline = (triangle.size.height - font.capHeight) / 2
       triangle.alignmentRect = NSRect(x: 0, y: baseline, width: triangle.size.width, height: triangle.size.height - baseline)
       let icon = NSImageView(image: triangle)
       icon.contentTintColor = .systemOrange
@@ -131,13 +133,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
       guard !event.isARepeat else { return nil }
       let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-      switch (event.keyCode, flags.isEmpty) {
-      case (53, true):
+      switch (Int(event.keyCode), flags.isEmpty) {
+      case (kVK_Escape, true):
         stopRecording()
-      case (48, _):
+      case (kVK_Tab, _):
         stopRecording()
         return event
-      case (51, true), (117, true):
+      case (kVK_Delete, true), (kVK_ForwardDelete, true):
         controller.setHotkey(nil, for: action)
         stopRecording()
       default:
@@ -234,8 +236,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     window.setFrame(frame, display: true, animate: animate)
   }
 
-  private func recorderRow(for action: Action) -> [NSView] {
-    let tag = Action.allCases.firstIndex(of: action)!
+  private func recorderRow(for action: Action, tag: Int) -> [NSView] {
     let button = NSButton(title: "", target: self, action: #selector(record(_:)))
     button.setButtonType(.pushOnPushOff)
     button.tag = tag

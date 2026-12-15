@@ -40,7 +40,7 @@ Each action is one main-thread callback. AppKit runs a callback to its end befor
 | `Init` | `Controller.start`'s first `dockChanged`, which runs before `app.run` |
 | `LidOpen`, `LidClose`, `Plug`, `Unplug` | the window server changing the active screens; windows on a removed screen move to one that is left (`Move`) |
 | `DisplaySleep`, `DisplayWake` | every display sleeping, which leaves no active screen and posts nothing, and waking, which posts `NSWorkspace.screensDidWakeNotification` but no screen-parameters change |
-| `Notify` | the `didChangeScreenParametersNotification` and `screensDidWakeNotification` observers in `Controller.start`: `dockChanged()`, then `overlays.screensChanged()` |
+| `Notify` | the `didChangeScreenParametersNotification` and `screensDidWakeNotification` observers in `Controller.start`, which call `Controller.screensChanged`: `dockChanged()`, then `overlays.screensChanged()` |
 | `Hotkey` | `hotkeyPressed` in `Hotkeys.swift`, then `Controller.perform` |
 | `SetLevel` | the menu slider and the scroll monitor: `Controller.setBrightness` |
 | `MenuToggle` | the Dim Screens item: `Controller.perform(.toggle)` |
@@ -68,7 +68,7 @@ Then retell the trace in the code's words, one callback per line, such as: "lid 
 
 ## Coverage record
 
-- `apps/app/Sources/Dimmer/Controller.swift`: `Controller.start`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`, `record` (it registers once to learn whether macOS refuses a key, then leaves registration as `hotkeysLive` says, inside one callback), `setTint` (repaints only)
+- `apps/app/Sources/Dimmer/Controller.swift`: `Controller.start`, `screensChanged`, `dockChanged`, `setRecording`, `registerHotkeys`, `render`, `perform`, `setBrightness`, `record` (it registers once to learn whether macOS refuses a key, then leaves registration as `hotkeysLive` says, inside one callback), `setTint` (repaints only)
 - `apps/app/Sources/Dimmer/Overlays.swift`: `render(alpha:)`, `screensChanged`, `rebuild`
 - `apps/app/Sources/ShadeCore/Shade.swift`: `isDocked`, `Duty`
 - `apps/app/Sources/Dimmer/SettingsWindow.swift`: `record`, `stopRecording`

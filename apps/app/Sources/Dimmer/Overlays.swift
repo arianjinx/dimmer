@@ -5,6 +5,9 @@ import ShadeCore
 /// window server applies without redrawing anything. At zero the windows leave the screen entirely,
 /// so an undimmed Mac composites nothing extra.
 final class Overlays {
+  /// Above menus, the Dock and full-screen apps.
+  private static let level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1)
+
   private var windows: [NSWindow] = []
   private var alpha = 0.0
   var tint = Store.tint {
@@ -17,7 +20,7 @@ final class Overlays {
 
   func render(alpha: Double) {
     self.alpha = alpha
-    guard alpha > 0.001 else {
+    guard alpha > Shade.invisibleAlpha else {
       for w in windows where w.isVisible { w.orderOut(nil) }
       return
     }
@@ -44,8 +47,7 @@ final class Overlays {
       w.hasShadow = false
       w.ignoresMouseEvents = true
       w.animationBehavior = .none
-      // Above menus, the Dock and full-screen apps.
-      w.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1)
+      w.level = Self.level
       w.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
       w.setFrame(screen.frame, display: false)
       return w

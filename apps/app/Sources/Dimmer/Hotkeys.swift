@@ -4,6 +4,9 @@ import ShadeCore
 
 /// System-wide shortcuts through Carbon's RegisterEventHotKey: no Accessibility permission and no event tap.
 final class Hotkeys {
+  /// The four-character code "RDUP" that marks Dimmer's hotkey events.
+  private static let signature = OSType(0x5244_5550)
+
   private var refs: [EventHotKeyRef] = []
   private let onAction: (Action) -> Void
 
@@ -22,7 +25,7 @@ final class Hotkeys {
     for (index, action) in Action.allCases.enumerated() {
       guard let key = keys[action] else { continue }
       var ref: EventHotKeyRef?
-      let id = EventHotKeyID(signature: OSType(0x5244_5550), id: UInt32(index))
+      let id = EventHotKeyID(signature: Self.signature, id: UInt32(index))
       let options = OptionBits(kEventHotKeyExclusive)
       if RegisterEventHotKey(key.keyCode, key.modifiers, id, GetApplicationEventTarget(), options, &ref) == noErr, let ref {
         refs.append(ref)
@@ -57,6 +60,7 @@ final class Hotkeys {
   }
 }
 
+/// Carbon delivers hotkey events on the main run loop, so the handler runs on the main actor.
 private nonisolated func hotkeyPressed(_: EventHandlerCallRef?, event: EventRef?, context: UnsafeMutableRawPointer?) -> OSStatus {
   guard let event, let context else { return OSStatus(eventNotHandledErr) }
   var id = EventHotKeyID()
@@ -65,11 +69,8 @@ private nonisolated func hotkeyPressed(_: EventHandlerCallRef?, event: EventRef?
     MemoryLayout<EventHotKeyID>.size, nil, &id)
   guard status == noErr else { return status }
   let index = Int(id.id)
-  let address = UInt(bitPattern: context)
-  // Carbon delivers hotkey events on the main run loop.
-  MainActor.assumeIsolated {
-    Unmanaged<Hotkeys>.fromOpaque(UnsafeRawPointer(bitPattern: address)!).takeUnretainedValue().fire(index)
-  }
+  let hotkeys = Unmanaged<Hotkeys>.fromOpaque(context).takeUnretainedValue()
+  MainActor.assumeIsolated { hotkeys.fire(index) }
   return noErr
 }
 
