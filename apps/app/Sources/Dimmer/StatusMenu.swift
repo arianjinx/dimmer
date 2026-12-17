@@ -11,8 +11,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
   private lazy var stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
   private unowned let controller: Controller
   /// The suns are drawn in code, so Dimmer never loads the SF Symbol catalog, which costs about 0.7 MB.
-  private static let bright = Glyph.sun.image(18, label: "Dimmer")
-  private static let dim = Glyph.sunDimmed.image(18, label: localized("Dimmer, dimming"))
+  private static let bright = Glyph.sun.menuBarImage(label: "Dimmer")
+  private static let dim = Glyph.sunDimmed.menuBarImage(label: localized("Dimmer, dimming"))
 
   init(controller: Controller) {
     self.controller = controller
