@@ -2,7 +2,7 @@
 # The meter for GOAL.md. Prints one JSON object: each rung's score and its first failing case.
 # Usage: scripts/score [--no-gate] [--bench] [--all]
 #   --no-gate  skip scripts/verify.sh; R0 prints "skipped"
-#   --bench    also run scripts/bench for R3 to R5 (about 2 minutes at the defaults; SCORE_RUNS, SCORE_IDLE)
+#   --bench    also run scripts/bench for R3 to R5 and R7 (about 2 minutes at the defaults; SCORE_RUNS, SCORE_IDLE)
 #   --all      list every failing case of R1 and R2 under "fails", not only first_fail
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -51,7 +51,7 @@ minimum=$(sed -n 's/.*\.macOS(\.v\([0-9]*\)).*/\1.0/p' apps/app/Package.swift)
 check "LSMinimumSystemVersion is not the $minimum that apps/app/Package.swift targets" test "$(plist_get LSMinimumSystemVersion)" = "$minimum"
 r2_total=6 r2_pass=$((6 - ${#r2_fails[@]}))
 
-r3=null r4=null r5=null
+r3=null r4=null r5=null r7=null
 if [ $bench = 1 ]; then
   scripts/bench "${SCORE_RUNS:-5}" "${SCORE_IDLE:-20}" >"$tmp/bench" 2>&1
   metric() { awk -v app="$1" -v key="$2" '$1 == app { found = 1; next } found && NF { for (i = 1; i <= NF; i++) { split($i, kv, "="); if (kv[1] ~ "^" key) { print kv[2]; exit } } }' "$tmp/bench"; }
@@ -77,6 +77,7 @@ if [ $bench = 1 ]; then
   r4=$(jq -cn --argjson p $r4_pass --arg f "$r4_fail" --arg by "${r4_by[*]}" '{name: "Speed", score: "\($p)/4", pass: $p, total: 4, now_over_best: $by, first_fail: (if $f == "" then null else $f end)}')
 
   footprint=$(metric Dimmer footprint_mb)
+  r7=$(jq -cn --arg mb "$footprint" '{name: "Floor", score: ($mb | tonumber), unit: "MB footprint, lower is better", frontier: 20, first_fail: (if ($mb | tonumber) < 20 then null else "footprint \($mb) MB, the floor is under 20 MB" end)}')
   dist/Dimmer.app/Contents/MacOS/Dimmer -brightness 0.5 -enabled YES -loginItemConfigured YES 2>/dev/null &
   pid=$!
   sleep 3
@@ -94,10 +95,11 @@ jq -cn \
   --arg machine "$(uname -s) $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores" \
   --arg r0 "$r0" --argjson r1p $r1_pass --argjson r1t ${#rules[@]} --argjson r1f "$r1_list" \
   --argjson r2p $r2_pass --argjson r2t $r2_total --argjson r2f "$r2_list" --argjson all $all \
-  --argjson r3 "$r3" --argjson r4 "$r4" --argjson r5 "$r5" '
+  --argjson r3 "$r3" --argjson r4 "$r4" --argjson r5 "$r5" --argjson r7 "$r7" '
   def rung(name; p; t; f): {name: name, score: "\(p)/\(t)", pass: p, total: t, first_fail: (f[0] // null)} + (if $all == 1 then {fails: f} else {} end);
   {commit: $commit, machine: $machine, R0: {name: "Gate", score: $r0}, R1: rung("Rules"; $r1p; $r1t; $r1f), R2: rung("Package"; $r2p; $r2t; $r2f),
    R3: ($r3 // {name: "Overlay", score: "not measured", first_fail: "run scripts/score --bench"}),
    R4: ($r4 // {name: "Speed", score: "not measured", first_fail: "run scripts/score --bench"}),
    R5: ($r5 // {name: "Memory", score: "not measured", first_fail: "run scripts/score --bench"}),
+   R7: ($r7 // {name: "Floor", score: "not measured", first_fail: "run scripts/score --bench"}),
    R6: {name: "Taste", score: "manual", first_fail: "the owner has not signed off"}}'
