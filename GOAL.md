@@ -10,7 +10,7 @@ Dimmer climbs a ladder with pstack's poteto-mode Hillclimb. Each rung has a numb
 | R3 | Overlay | Never wrong | `--bench`: at 50% the overlay is on screen within 5 s, and at full brightness no overlay window stays on screen | 2/2 | 2/2 |
 | R4 | Speed | Never slow | `--bench`: numbers at or under the best Dimmer has measured: launch to overlay 150 ms, footprint 12.5 MB, idle CPU 0.23 ms a second, binary 140 KB | 1/4 | 4/4 |
 | R5 | Memory | Never slow | `--bench`: the empty AppKit status-item app's 11.6 MB as a share of Dimmer's footprint, with the profile's `hot_spot` | 87% | 100% |
-| R7 | Floor | Never slow | `--bench`: physical footprint in MB, the same reading as R5; it passes under 20 MB | not measured | under 20 MB, the floor every menu bar app holds |
+| R7 | Floor | Never slow | `--bench`: physical footprint in MB, the same reading as R5; it passes under 20 MB | 12.5 MB at 2be40e7 | under 20 MB, the floor every menu bar app holds |
 | R6 | Taste | A person | the owner signs off on the menu, the settings window and how dimming feels | manual | the owner's yes |
 
 The baseline is commit `edd92e5`, 2026-12-11, on an Apple M4 with 10 cores. R3 to R5 came from `scripts/score --bench` at 5 runs of 20 s idle; R2 rebuilds the app first. The installed Dimmer was running beside the bench copy during the baseline, so the next speed step rules that out first.
