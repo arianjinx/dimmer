@@ -21,7 +21,7 @@
     "release": "scripts/release.sh"
   },
   "trustedDependencies": [],
-  "description": "macOS menu bar dimmer for external screens, with a warm tint and global shortcuts. One native Swift binary.",
+  "description": "macOS menu bar app that dims your screens below their lowest brightness. One native Swift binary.",
   "license": "MIT",
   "cask": {
     "desc": "Dims external displays below their lowest brightness",

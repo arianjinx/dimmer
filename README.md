@@ -2,7 +2,7 @@
 
 # Dimmer
 
-macOS menu bar dimmer for external screens, with a warm tint and global shortcuts. One native Swift binary.
+macOS menu bar app that dims your screens below their lowest brightness. One native Swift binary.
 
 ![Dimmer's menu bar icon, brightness slider and Settings](docs/screenshot.png)
 
@@ -16,9 +16,7 @@ Dimmer works while your Mac drives external screens with its lid closed, or on a
 2. Open the DMG and drag Dimmer onto the Applications folder.
 3. Open Dimmer from Applications. Its sun icon appears in the menu bar.
 
-Dimmer needs macOS 13 or later on a Mac with Apple silicon. On its first run it adds itself to Login Items, so it starts each time you log in. Turn that off with Start at Login in its menu.
-
-Each release is signed and notarized by Apple, so it opens with no warning. A Homebrew cask is planned for a later release; until then, install from the DMG.
+Dimmer needs macOS 13 or later on a Mac with Apple silicon. Each release is signed and notarized by Apple, so it opens with no warning. On its first run it adds itself to Login Items, so it starts each time you log in. Turn that off with Start at Login in its menu.
 
 ## Use
 
@@ -63,6 +61,10 @@ bun run install:app
 ```
 
 `bun run install:app` builds `dist/Dimmer.app`, copies it to Applications and opens it. `scripts/release.sh` builds the DMG for a release. [AGENTS.md](AGENTS.md) lists every command and how the code is laid out, [GOAL.md](GOAL.md) holds the goals the project measures itself against, and [docs/DEVIATIONS.md](docs/DEVIATIONS.md) says where Dimmer departs from them.
+
+## Contributing
+
+This is a personal project. Open an issue before you send a pull request.
 
 ## License
 
