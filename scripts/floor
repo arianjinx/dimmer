@@ -31,6 +31,8 @@ scripts/bundle.sh >/dev/null
 ids=$(security find-identity -v -p codesigning 2>/dev/null || true)
 identity=$(awk '/Developer ID Application/ { print $2; exit }' <<<"$ids")
 [ -n "$identity" ] || identity=$(awk '/Apple Development/ { print $2; exit }' <<<"$ids")
+signed="an ad hoc signature"
+[ -z "$identity" ] || signed="a stable identity"
 
 # pack <name> <binary> <bundle id>: the layout, Info.plist keys, strip and signature of scripts/bundle.sh.
 pack() {
@@ -86,7 +88,7 @@ sampler=$!
   echo "mac: $(sysctl -n machdep.cpu.brand_string), macOS $(sw_vers -productVersion), $(pmset -g batt | head -1)"
   echo "load before: $(uptime | sed 's/.*load averages*: //')"
   echo "toolchains: $(swiftc --version 2>&1 | head -1); $(rustc --version)"
-  echo "commit: $(git rev-parse --short HEAD), signed as: ${identity:+a stable identity}${identity:-ad hoc}"
+  echo "commit: $(git rev-parse --short HEAD), signed with: $signed"
 } | tee "$out/machine.txt"
 
 .build/bench "$runs" "$idle" "$out/FloorSwift.app/Contents/MacOS/FloorSwift" \
