@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# The floor test of the Rust trial. It builds the same empty AppKit menubar app twice, from scripts/floor.swift
+# and from apps/app-rs/src/bin/floor.rs, packages and signs both alike, and measures them beside the packaged
+# Dimmer with scripts/bench.swift, which alternates the apps run by run. Then it prints the verdict.
+# Usage: scripts/floor [runs] [idle seconds]. Needs a Mac with Swift, and cargo with the aarch64-apple-darwin target.
+# It dims every screen for the whole run. It refuses to start while a compiler runs, and marks the run tainted when
+# one starts meanwhile. It quits the installed Dimmer for the run and opens it again at the end.
+# A clear win for Rust, fixed before the first run: launch at least 10% under Swift's, footprint at most 5% over
+# Swift's and under 20 MB, and idle CPU that rounds to 0.0%.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+runs=${1:-7}; idle=${2:-10}
+out=.build/floor
+compilers='(swift-frontend|swift-build|swiftc|clang|rustc|cargo|xcodebuild|ld)'
+busy() { pgrep -x "$compilers" >/dev/null; }
+
+[ "$(uname)" = Darwin ] || { echo "floor: needs a Mac" >&2; exit 1; }
+command -v cargo >/dev/null || { echo "floor: no cargo on PATH; install a Rust toolchain with the aarch64-apple-darwin target" >&2; exit 1; }
+if busy; then echo "floor: a compiler is running on this Mac; run again when it is idle" >&2; exit 3; fi
+
+rm -rf "$out"
+mkdir -p "$out" .build
+swiftc -O scripts/bench.swift -o .build/bench
+swiftc -Osize -target arm64-apple-macos13.0 scripts/floor.swift -o "$out/swift.bin"
+MACOSX_DEPLOYMENT_TARGET=13.0 cargo build --quiet --manifest-path apps/app-rs/Cargo.toml --release \
+  --target aarch64-apple-darwin --bin floor
+cp apps/app-rs/target/aarch64-apple-darwin/release/floor "$out/rust.bin"
+scripts/bundle.sh >/dev/null
+
+# The same identity scripts/bundle.sh picks, so all three apps carry one kind of signature.
+ids=$(security find-identity -v -p codesigning 2>/dev/null || true)
+identity=$(awk '/Developer ID Application/ { print $2; exit }' <<<"$ids")
+[ -n "$identity" ] || identity=$(awk '/Apple Development/ { print $2; exit }' <<<"$ids")
+
+# pack <name> <binary> <bundle id>: the layout, Info.plist keys, strip and signature of scripts/bundle.sh.
+pack() {
+  local name=$1 app="$out/$1.app"
+  mkdir -p "$app/Contents/MacOS"
+  cp "$2" "$app/Contents/MacOS/$name"
+  strip -S -x -T "$app/Contents/MacOS/$name" 2>/dev/null
+  cat >"$app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>$name</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleIdentifier</key><string>$3</string>
+  <key>CFBundleExecutable</key><string>$name</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.0.0</string>
+  <key>CFBundleVersion</key><string>0.0.0</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+</dict>
+</plist>
+PLIST
+  codesign --force --options runtime --timestamp=none --sign "${identity:--}" "$app"
+  codesign --verify --strict "$app"
+}
+pack FloorSwift "$out/swift.bin" me.arianpradana.dimmer-floor-swift
+pack FloorRust "$out/rust.bin" me.arianpradana.dimmer-floor-rust
+
+installed=/Applications/Dimmer.app
+reopen=0
+sampler=
+finish() {
+  [ -z "$sampler" ] || kill "$sampler" 2>/dev/null || true
+  defaults delete me.arianpradana.dimmer-floor-swift >/dev/null 2>&1 || true
+  defaults delete me.arianpradana.dimmer-floor-rust >/dev/null 2>&1 || true
+  [ "$reopen" = 0 ] || open "$installed"
+}
+trap finish EXIT
+if pgrep -x Dimmer >/dev/null; then
+  [ -d "$installed" ] && reopen=1
+  pkill -x Dimmer || true
+  while pgrep -x Dimmer >/dev/null; do sleep 0.2; done
+fi
+
+# Its own builds are over. Any compiler seen from here on belongs to someone else and taints the numbers.
+: >"$out/busy.log"
+( while :; do busy && date +%T >>"$out/busy.log"; sleep 2; done ) &
+sampler=$!
+
+{
+  echo "mac: $(sysctl -n machdep.cpu.brand_string), macOS $(sw_vers -productVersion), $(pmset -g batt | head -1)"
+  echo "load before: $(uptime | sed 's/.*load averages*: //')"
+  echo "toolchains: $(swiftc --version 2>&1 | head -1); $(rustc --version)"
+  echo "commit: $(git rev-parse --short HEAD), signed as: ${identity:+a stable identity}${identity:-ad hoc}"
+} | tee "$out/machine.txt"
+
+.build/bench "$runs" "$idle" "$out/FloorSwift.app/Contents/MacOS/FloorSwift" \
+  "$out/FloorRust.app/Contents/MacOS/FloorRust" dist/Dimmer.app/Contents/MacOS/Dimmer | tee "$out/bench.txt"
+
+tainted=$(wc -l <"$out/busy.log" | tr -d ' ')
+awk -v idle="$idle" -v tainted="$tainted" '
+  /^[^ ]/ { name = $1 }
+  /launch_to_overlay_ms=/ {
+    for (i = 1; i <= NF; i++) {
+      split($i, kv, "=")
+      key = kv[1]; sub(/^idle_cpu_ms_per_.*/, "idle_cpu_ms", key)
+      v[name, key] = kv[2]
+    }
+  }
+  /all runs: launch_ms/ {
+    line = $0; sub(/.*launch_ms \[/, "", line); sub(/\].*/, "", line)
+    n[name] = split(line, parts, " ")
+    for (i = 1; i <= n[name]; i++) each[name, i] = parts[i]
+  }
+  END {
+    s = "FloorSwift"; r = "FloorRust"; d = "Dimmer"
+    if (v[s, "runs"] == "" || v[r, "runs"] == "") { print "floor: the bench printed no numbers"; exit 1 }
+    faster = 0
+    for (i = 1; i <= n[s]; i++) if (each[r, i] + 0 < each[s, i] + 0) faster++
+    cpu_s = v[s, "idle_cpu_ms"] / (idle * 10); cpu_r = v[r, "idle_cpu_ms"] / (idle * 10)
+    launch = (v[r, "launch_to_overlay_ms"] / v[s, "launch_to_overlay_ms"] - 1) * 100
+    memory = (v[r, "footprint_mb"] / v[s, "footprint_mb"] - 1) * 100
+    printf "\n%-22s %10s %10s %10s\n", "", "Swift floor", "Rust floor", "Dimmer"
+    printf "%-22s %10.1f %10.1f %10.1f\n", "launch to overlay, ms", v[s, "launch_to_overlay_ms"], v[r, "launch_to_overlay_ms"], v[d, "launch_to_overlay_ms"]
+    printf "%-22s %10.1f %10.1f %10.1f\n", "footprint, MB", v[s, "footprint_mb"], v[r, "footprint_mb"], v[d, "footprint_mb"]
+    printf "%-22s %10.3f %10.3f %10.3f\n", "idle CPU, %", cpu_s, cpu_r, v[d, "idle_cpu_ms"] / (idle * 10)
+    printf "%-22s %10d %10d %10d\n", "binary, KB", v[s, "binary_kb"], v[r, "binary_kb"], v[d, "binary_kb"]
+    printf "\nRust against Swift: launch %+.1f%%, faster in %d of %d runs; footprint %+.1f%%\n", launch, faster, n[s], memory
+    win = (launch <= -10 && memory <= 5 && v[r, "footprint_mb"] < 20 && cpu_r < 0.05)
+    printf "verdict: %s\n", win ? "clear win for Rust" : "no clear win for Rust"
+    if (tainted > 0) printf "TAINTED: a compiler ran at %d samples during the bench; run again on an idle Mac\n", tainted
+  }' "$out/bench.txt" | tee "$out/verdict.txt"
