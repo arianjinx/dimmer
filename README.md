@@ -16,7 +16,7 @@ Dimmer works while your Mac drives external screens with its lid closed, or on a
 2. Open the DMG and drag Dimmer onto the Applications folder.
 3. Open Dimmer from Applications. Its sun icon appears in the menu bar.
 
-Dimmer needs macOS 13 or later on a Mac with Apple silicon. Each release is signed and notarized by Apple, so it opens with no warning. On its first run it adds itself to Login Items, so it starts each time you log in. Turn that off with Start at Login in its menu.
+Dimmer needs macOS 13 or later on a Mac with Apple silicon. Each release is signed and notarized by Apple, so it opens with no warning. On its first run it adds itself to System Settings › General › Login Items & Extensions (Login Items on macOS 13 and 14), so it starts each time you log in. Turn that off with Start at Login in its menu.
 
 ## Use
 
@@ -38,7 +38,7 @@ Dimmer is in English, Indonesian, German, Spanish, French, Japanese and Simplifi
 
 ## Permissions
 
-Dimmer asks for no permissions. Its global shortcuts use the macOS hotkey service, which needs no Accessibility access. It makes no network connections.
+Dimmer asks for no permissions. Its global shortcuts use the macOS hotkey service, which needs no Device Control and Data Access permission (called Accessibility before macOS 27). It makes no network connections.
 
 ## Uninstall
 
