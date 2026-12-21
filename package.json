@@ -22,9 +22,5 @@
   },
   "trustedDependencies": [],
   "description": "macOS menu bar app that dims your screens below their lowest brightness. One native Swift binary.",
-  "license": "MIT",
-  "cask": {
-    "desc": "Dims external displays below their lowest brightness",
-    "zap": []
-  }
+  "license": "MIT"
 }
