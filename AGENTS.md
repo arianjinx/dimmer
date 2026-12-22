@@ -2,7 +2,7 @@
 
 A macOS menubar screen dimmer. It lays a black or tinted, click-through window over every screen and sets that window's alpha from a brightness slider, global shortcuts or a scroll over the menubar icon. It is one native Swift binary: no runtime beside AppKit.
 
-Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspace, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: there is no `LAUNCH.md`, no launch date and no paying user.
+Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspace, because it draws AppKit windows over every screen and registers Carbon hotkeys. Early: `LAUNCH.md` puts it at stage 4, with no launch date and no paying user.
 
 - `apps/app/Sources/ShadeCore/Shade.swift`: the pure model. Brightness clamped to 10–100%, the enabled flag, step snapping, the overlay alpha, the tint, and `Duty`: when Dimmer is on duty and whether its shortcuts are live. `Shortcuts.swift` decides what already holds a shortcut. Property tests in `apps/app/Tests/` hold its rules, and `scripts/mutants` proves each test can fail.
 - `formal/Duty.tla`: a TLA+ model of the controller's callbacks, the lid and the screens. `scripts/formal` checks it; the `duty-model` skill says when and how.
