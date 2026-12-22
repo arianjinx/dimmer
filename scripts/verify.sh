@@ -83,6 +83,26 @@ if printf '%s\n' "$who" | grep -iE "$agent" >&2; then
   exit 1
 fi
 
+# Supply: no download piped into a shell, no download from a moving `latest` URL, a SHA-256 check in each setup file
+# that downloads, no checkout that leaves its token on disk, no workflow that reads a secret outside an environment,
+# and a trustedDependencies field, since without one Bun runs the install scripts of its own list.
+supply_failed=0
+supply() { echo "verify: $1" >&2; supply_failed=1; }
+setup=(.agents .github scripts ':(glob)**/Dockerfile*' ':(glob)**/*.sh' ':!scripts/verify.sh')
+piped='(curl|wget)[^|#]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z)?sh([[:space:]]|$)'
+substituted='(ba|z)?sh[[:space:]]+(-c[[:space:]]+)?["'\'']?(<\(|\$\()[[:space:]]*(curl|wget)'
+if git grep --untracked -nIE -e "$piped" -e "$substituted" -- "${setup[@]}" >&2; then supply "a download is piped into a shell; save it, check its SHA-256, then run it"; fi
+if git grep --untracked -nIE 'https?://[^[:space:]"'\'']*latest' -- "${setup[@]}" >&2; then supply "a download comes from a moving latest URL; pin the release"; fi
+for file in $(git grep --untracked -lIE '(curl[^|#]*(-[A-Za-z]*[oO][[:space:]]|--output)|wget[[:space:]])' -- .agents ':(glob)**/Dockerfile*'); do
+  grep -qE 'sha256sum|shasum -a 256' "$file" || supply "$file downloads a file with no SHA-256 check"
+done
+for wf in $(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml'); do
+  [ "$(grep -cE 'uses:[[:space:]]*actions/checkout@' "$wf" || true)" -le "$(grep -cE 'persist-credentials:[[:space:]]*false' "$wf" || true)" ] || supply "$wf: add persist-credentials: false to each actions/checkout"
+  if grep -oE 'secrets\.[A-Za-z0-9_]+' "$wf" | grep -qvx 'secrets.GITHUB_TOKEN' && ! grep -qE '^[[:space:]]*environment:' "$wf"; then supply "$wf reads a secret outside an environment; put the job in environment: production"; fi
+done
+if [ -f package.json ] && ! grep -q '"trustedDependencies"' package.json; then supply 'package.json needs "trustedDependencies": [] or the packages it trusts'; fi
+[ "$supply_failed" = 0 ] || exit 1
+
 # Secrets: none in any commit or in the changes not yet committed.
 # A secret found in history stays a leak after the line is gone: rotate it,
 # then add its fingerprint to .gitleaksignore.

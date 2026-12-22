@@ -24,11 +24,13 @@ Kind: native Swift, a SwiftPM macOS menu-bar app in `apps/app` of a Bun workspac
 - Package: `bun run bundle` builds `dist/Dimmer.app`. `bun run install:app` also copies it to /Applications and starts it. On its first run it adds itself to Login Items.
 - Render: `scripts/render.sh <dir> [language]` draws the menubar glyphs, the Settings window and the reset alert offscreen in light and dark, and prints the menu for each shade.
 - Benchmark: `bun run bench`. It launches the packaged app fresh several times and prints medians.
-- Gate: `scripts/verify.sh`. The orb half runs anywhere: the frozen install, the agent files, the Bun supply settings, `bash -n` on every script, `scripts/swift-lint` (no `//` comment, force unwrap, `print`, GCD, detached task, unchecked `Sendable`, XCTest, open class or function over 70 lines in the app's Swift, and Approachable Concurrency on every target), no third-party package, no known advisory in a tracked lockfile (osv-scanner, which needs api.osv.dev), and the privacy, agent-commit and secret checks. The app half runs the tests and an arm64 release build, unless `VERIFY_SKIP_APP=1`. `.githooks/pre-push` runs it and `.githooks/commit-msg` refuses an agent in a commit; `bash .agents/setup` turns the hooks on and installs Bun, gitleaks and osv-scanner.
+- Gate: `scripts/verify.sh`. The orb half runs anywhere: the frozen install, the agent files, the Bun supply settings, `bash -n` on every script, `scripts/swift-lint` (no `//` comment, force unwrap, `print`, GCD, detached task, unchecked `Sendable`, XCTest, open class or function over 70 lines in the app's Swift, and Approachable Concurrency on every target), no third-party package, the download and `trustedDependencies` supply checks, no known advisory in a tracked lockfile (osv-scanner, which needs api.osv.dev), and the privacy, agent-commit and secret checks. The app half runs the tests and an arm64 release build, unless `VERIFY_SKIP_APP=1`. `.githooks/pre-push` runs it and `.githooks/commit-msg` refuses an agent in a commit; `bash .agents/setup` turns the hooks on and installs Bun, gitleaks and osv-scanner.
 - Score: `scripts/score --no-gate` for R1 and R2, and `--bench` for R3 to R5. It prints one JSON object.
 - Everything: `scripts/check-all` runs the gate, `scripts/mutants`, `scripts/formal`, the package and `scripts/drive`, in about a minute on an M4. The `verify` skill says what each proves and what still needs a person. Quit the installed Dimmer before `bun run bench`; a second copy skews idle CPU.
 
 ## Where work runs
+
+Run `scripts/where` first and say which machine this is. Load the `arianjinx-mode` skill when this session has it.
 
 - An orb on Linux edits the repo and runs `VERIFY_SKIP_APP=1 scripts/verify.sh`. Export it before a push there, so the pre-push hook skips the app half.
 - The Mac runs the full gate, `scripts/score`, `bun run bench` and `bun run install:app`. Code that needs the Mac waits for a Mac pass.
