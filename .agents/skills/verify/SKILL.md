@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drives the packaged Dimmer menubar app (dist/Dimmer.app) the way a person sees it and runs every check Dimmer has in one command. Use after any change to apps/app/Sources/, scripts/bundle.sh or apps/app/assets/, before a commit, and when asked to prove Dimmer dims, or stays clear at full brightness.
+description: Drives the packaged Dimmer menubar app (dist/Dimmer.app) the way a person sees it and runs every check Dimmer has in one command. Use to check the one thing a change to apps/app/Sources/, scripts/bundle.sh or apps/app/assets/ touched. Run every check only when the owner asks, such as before a release, or when asked to prove Dimmer dims, or stays clear at full brightness.
 ---
 
 # Verify Dimmer
