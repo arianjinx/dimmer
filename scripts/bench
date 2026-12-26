@@ -7,6 +7,4 @@ runs=${1:-5}; idle=${2:-20}
 mkdir -p .build
 swiftc -O scripts/bench.swift -o .build/bench
 [ -x dist/Dimmer.app/Contents/MacOS/Dimmer ] || scripts/bundle.sh >/dev/null
-
-apps=(dist/Dimmer.app/Contents/MacOS/Dimmer)
-.build/bench "$runs" "$idle" "${apps[@]}"
+.build/bench "$runs" "$idle" dist/Dimmer.app/Contents/MacOS/Dimmer
