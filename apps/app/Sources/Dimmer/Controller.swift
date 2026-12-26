@@ -52,9 +52,6 @@ final class Controller {
     scheduleSave()
   }
 
-  /// Shortcuts macOS refused at the last registration because another app holds them.
-  private(set) var refused: Set<Action> = []
-
   func setHotkey(_ key: Hotkey?, for action: Action) {
     Store.setHotkey(key, for: action)
     registerHotkeys()
@@ -83,7 +80,7 @@ final class Controller {
 
   private func registerHotkeys() {
     if duty.hotkeysLive {
-      refused = hotkeys.register(Store.hotkeys())
+      hotkeys.register(Store.hotkeys())
     } else {
       hotkeys.unregisterAll()
     }
